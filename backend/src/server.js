@@ -21,18 +21,18 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
     projeto: 'MediControl - IFPR',
-    banco: 'Supabase PostgreSQL'
+    banco: 'SQLite Relacional Local (Sequelize ORM)'
   });
 });
 
 const PORT = process.env.PORT || 3001;
 
-// Sincroniza tabelas com o Supabase e inicia o servidor
+// Sincroniza tabelas locais e inicia o servidor
 sequelize.sync().then(() => {
   app.listen(PORT, () => {
     console.log(`\n🏥 MediControl Backend rodando em http://localhost:${PORT}`);
-    console.log(`🗄️  Banco de Dados Supabase (PostgreSQL) conectado com sucesso!\n`);
+    console.log(`🗄️  Banco de Dados Relacional Local (SQLite) iniciado com sucesso!\n`);
   });
 }).catch(err => {
-  console.error('❌ Erro ao conectar ao banco de dados:', err.message);
+  console.error('❌ Erro ao inicializar o banco de dados:', err.message);
 });

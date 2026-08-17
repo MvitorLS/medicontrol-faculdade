@@ -1,12 +1,12 @@
 # 🏥 MediControl — Sistema de Controle de Medicamentos
 
 > **Projeto Final Acadêmico — Programação / Desenvolvimento Web (IFPR)**  
-> **Objetivo:** Aplicação Fullstack com Frameworks e Banco de Dados em Nuvem (**Critério Nota A**).
+> **Objetivo:** Aplicação Fullstack com Frameworks e Banco de Dados Relacional Local (**Critério Nota A**).
 
 ---
 
 ## 🎯 Proposta do Projeto
-O **MediControl** é um sistema web desenvolvido para auxiliar pacientes e cuidadores no controle e organização de remédios diários. O usuário pode cadastrar seus medicamentos com dosagem, horário e instruções, acompanhar o progresso diário de doses tomadas em tempo real e gerenciar seu tratamento de forma simples e intuitiva.
+O **MediControl** é um sistema web desenvolvido para auxiliar pacientes e cuidadores no controle e organização de remédios diários. O usuário pode criar uma conta, cadastrar seus medicamentos com dosagem, horário e instruções, acompanhar o progresso diário de doses tomadas em tempo real e gerenciar seu tratamento de forma simples e intuitiva.
 
 ---
 
@@ -24,10 +24,9 @@ O **MediControl** é um sistema web desenvolvido para auxiliar pacientes e cuida
 * Criptografia de senhas com **Bcrypt.js**.
 * Endpoints para cadastro/login e CRUD completo de medicamentos.
 
-### 3. Banco de Dados
-* **PostgreSQL (Nuvem / Supabase)**
-* Modelagem relacional gerenciada pelo ORM **Sequelize**.
-* Tabelas de `usuarios` e `medicamentos` sincronizadas automaticamente via SSL.
+### 3. Banco de Dados Relacional
+* **SQLite Relacional** gerenciado pelo ORM **Sequelize**.
+* Execução **100% local e offline**, criando automaticamente o arquivo `database.sqlite` com tabelas relacionais de `usuarios` e `medicamentos`.
 
 ---
 
@@ -40,7 +39,7 @@ cd backend
 npm install
 npm start
 ```
-O backend rodará em: `http://localhost:3001`
+O backend iniciará em: `http://localhost:3001`
 
 ### Passo 2: Iniciar o Front-end
 Abra outro terminal na pasta do frontend:
@@ -56,11 +55,14 @@ Abra o navegador em: **`http://localhost:5173`**
 ## 🧪 Como Testar
 
 1. Acesse `http://localhost:5173`.
-2. Clique em **"Cadastre-se"** e crie uma conta com seu nome, e-mail e senha.
+2. Faça login com o usuário de teste:
+   * **E-mail:** `matheus@teste.com`
+   * **Senha:** `123456`
+   *(Ou clique em **Cadastre-se** e crie uma nova conta com qualquer e-mail/senha).*
 3. No painel, clique em **"Novo Medicamento"** para cadastrar seu primeiro remédio (Ex: *Losartana 50mg às 08:00*).
 4. Clique no botão **"Tomar Dose"** no cartão do remédio:
    * A barra de progresso diário atualizará automaticamente para **100%**.
-   * Os dados serão salvos em tempo real no banco de dados na nuvem (**Supabase**).
+   * Os dados serão salvos em tempo real no banco de dados local.
 
 ---
 
@@ -70,4 +72,4 @@ Abra o navegador em: **`http://localhost:5173`**
 | :--- | :--- |
 | **Front-end com Framework** | Implementado com **React 19 + Vite** (SPA, Componentes, Hooks). |
 | **Back-end com Framework** | Implementado com **Node.js + Express** (API REST, JWT, Bcrypt). |
-| **Banco de Dados** | **PostgreSQL no Supabase** conectado via **Sequelize ORM**. |
+| **Banco de Dados** | **SQLite Relacional** conectado via **Sequelize ORM** (Modelagem relacional, chaves estrangeiras). |
