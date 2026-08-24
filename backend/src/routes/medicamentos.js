@@ -15,25 +15,25 @@ router.get('/', async (req, res) => {
     });
     res.json(medicamentos);
   } catch (error) {
-    res.status(500).json({ mensagem: 'Erro ao buscar medicamentos.', erro: error.message });
+    res.status(500).json({ mensagem: 'Erro interno ao buscar medicamentos.' });
   }
 });
 
 // POST /api/medicamentos - Criar novo medicamento
 router.post('/', async (req, res) => {
   try {
-    const { nome, dosagem, horario, frequencia, instrucoes } = req.body;
+    let { nome, dosagem, horario, frequencia, instrucoes } = req.body;
 
     if (!nome || !dosagem || !horario) {
       return res.status(400).json({ mensagem: 'Nome, dosagem e horário são obrigatórios.' });
     }
 
     const novoMedicamento = await Medicamento.create({
-      nome,
-      dosagem,
-      horario,
-      frequencia: frequencia || '1x ao dia',
-      instrucoes: instrucoes || '',
+      nome: String(nome).trim(),
+      dosagem: String(dosagem).trim(),
+      horario: String(horario).trim(),
+      frequencia: frequencia ? String(frequencia).trim() : '1x ao dia',
+      instrucoes: instrucoes ? String(instrucoes).trim() : '',
       tomadoHoje: false,
       ativo: true,
       usuarioId: req.usuario.id
@@ -41,7 +41,7 @@ router.post('/', async (req, res) => {
 
     res.status(201).json(novoMedicamento);
   } catch (error) {
-    res.status(500).json({ mensagem: 'Erro ao cadastrar medicamento.', erro: error.message });
+    res.status(500).json({ mensagem: 'Erro interno ao cadastrar medicamento.' });
   }
 });
 
@@ -62,7 +62,7 @@ router.patch('/:id/tomar', async (req, res) => {
 
     res.json(medicamento);
   } catch (error) {
-    res.status(500).json({ mensagem: 'Erro ao registrar dose.', erro: error.message });
+    res.status(500).json({ mensagem: 'Erro interno ao registrar dose.' });
   }
 });
 
@@ -80,16 +80,16 @@ router.put('/:id', async (req, res) => {
       return res.status(404).json({ mensagem: 'Medicamento não encontrado.' });
     }
 
-    medicamento.nome = nome || medicamento.nome;
-    medicamento.dosagem = dosagem || medicamento.dosagem;
-    medicamento.horario = horario || medicamento.horario;
-    medicamento.frequencia = frequencia || medicamento.frequencia;
-    medicamento.instrucoes = instrucoes !== undefined ? instrucoes : medicamento.instrucoes;
+    if (nome) medicamento.nome = String(nome).trim();
+    if (dosagem) medicamento.dosagem = String(dosagem).trim();
+    if (horario) medicamento.horario = String(horario).trim();
+    if (frequencia) medicamento.frequencia = String(frequencia).trim();
+    if (instrucoes !== undefined) medicamento.instrucoes = String(instrucoes).trim();
 
     await medicamento.save();
     res.json(medicamento);
   } catch (error) {
-    res.status(500).json({ mensagem: 'Erro ao atualizar medicamento.', erro: error.message });
+    res.status(500).json({ mensagem: 'Erro interno ao atualizar medicamento.' });
   }
 });
 
@@ -105,13 +105,13 @@ router.delete('/:id', async (req, res) => {
       return res.status(404).json({ mensagem: 'Medicamento não encontrado.' });
     }
 
-    // Soft delete para manter histórico
+    // Soft delete para manter integridade
     medicamento.ativo = false;
     await medicamento.save();
 
     res.json({ mensagem: 'Medicamento removido com sucesso!' });
   } catch (error) {
-    res.status(500).json({ mensagem: 'Erro ao remover medicamento.', erro: error.message });
+    res.status(500).json({ mensagem: 'Erro interno ao remover medicamento.' });
   }
 });
 

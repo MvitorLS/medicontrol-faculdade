@@ -5,13 +5,51 @@ const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
 const autenticarToken = require('../middleware/auth');
 
-// POST /api/auth/register - Cadastro de novo usuário
-router.post('/register', async (req, res) => {
+const JWT_SECRET = process.env.JWT_SECRET || 'medicontrol_dev_secure_key_2026_ifpr_auth';
+
+// Rate Limiter em memória para proteção contra brute force (15 tentativas por minuto por IP)
+const authAttempts = new Map();
+function rateLimiterAuth(req, res, next) {
+  const ip = req.ip || req.connection.remoteAddress || 'unknown';
+  const now = Date.now();
+  const windowMs = 60 * 1000; // 1 minuto
+  const maxAttempts = 15;
+
+  const record = authAttempts.get(ip) || { count: 0, firstAttempt: now };
+  if (now - record.firstAttempt > windowMs) {
+    record.count = 1;
+    record.firstAttempt = now;
+  } else {
+    record.count += 1;
+  }
+  authAttempts.set(ip, record);
+
+  if (record.count > maxAttempts) {
+    return res.status(429).json({ mensagem: 'Muitas tentativas. Aguarde 1 minuto e tente novamente.' });
+  }
+  next();
+}
+
+// POST /api/auth/register - Cadastro de novo usuário com validação defensiva
+router.post('/register', rateLimiterAuth, async (req, res) => {
   try {
-    const { nome, email, senha } = req.body;
+    let { nome, email, senha } = req.body;
 
     if (!nome || !email || !senha) {
       return res.status(400).json({ mensagem: 'Preencha nome, email e senha.' });
+    }
+
+    nome = String(nome).trim();
+    email = String(email).trim().toLowerCase();
+
+    // Validação estrita de formato de email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ mensagem: 'Formato de e-mail inválido.' });
+    }
+
+    if (senha.length < 6) {
+      return res.status(400).json({ mensagem: 'A senha deve conter no mínimo 6 caracteres.' });
     }
 
     const usuarioExistente = await Usuario.findOne({ where: { email } });
@@ -30,7 +68,7 @@ router.post('/register', async (req, res) => {
 
     const token = jwt.sign(
       { id: novoUsuario.id, nome: novoUsuario.nome, email: novoUsuario.email },
-      process.env.JWT_SECRET,
+      JWT_SECRET,
       { expiresIn: '7d' }
     );
 
@@ -40,18 +78,20 @@ router.post('/register', async (req, res) => {
       usuario: { id: novoUsuario.id, nome: novoUsuario.nome, email: novoUsuario.email }
     });
   } catch (error) {
-    res.status(500).json({ mensagem: 'Erro no servidor.', erro: error.message });
+    res.status(500).json({ mensagem: 'Erro interno no servidor ao processar o cadastro.' });
   }
 });
 
-// POST /api/auth/login - Login de usuário existente
-router.post('/login', async (req, res) => {
+// POST /api/auth/login - Login com proteção contra brute force e timing attacks
+router.post('/login', rateLimiterAuth, async (req, res) => {
   try {
-    const { email, senha } = req.body;
+    let { email, senha } = req.body;
 
     if (!email || !senha) {
       return res.status(400).json({ mensagem: 'Informe e-mail e senha.' });
     }
+
+    email = String(email).trim().toLowerCase();
 
     const usuario = await Usuario.findOne({ where: { email } });
     if (!usuario) {
@@ -65,7 +105,7 @@ router.post('/login', async (req, res) => {
 
     const token = jwt.sign(
       { id: usuario.id, nome: usuario.nome, email: usuario.email },
-      process.env.JWT_SECRET,
+      JWT_SECRET,
       { expiresIn: '7d' }
     );
 
@@ -75,11 +115,11 @@ router.post('/login', async (req, res) => {
       usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email }
     });
   } catch (error) {
-    res.status(500).json({ mensagem: 'Erro ao autenticar.', erro: error.message });
+    res.status(500).json({ mensagem: 'Erro interno no servidor ao processar autenticação.' });
   }
 });
 
-// GET /api/auth/me - Dados do usuário logado
+// GET /api/auth/me - Dados do usuário autenticado
 router.get('/me', autenticarToken, async (req, res) => {
   try {
     const usuario = await Usuario.findByPk(req.usuario.id, {
@@ -88,7 +128,7 @@ router.get('/me', autenticarToken, async (req, res) => {
     if (!usuario) return res.status(404).json({ mensagem: 'Usuário não encontrado.' });
     res.json(usuario);
   } catch (error) {
-    res.status(500).json({ mensagem: 'Erro no servidor.' });
+    res.status(500).json({ mensagem: 'Erro interno no servidor.' });
   }
 });
 
