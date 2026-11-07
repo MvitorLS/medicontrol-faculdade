@@ -3,7 +3,7 @@ import {
   Pill, Plus, Check, Clock, Trash2, LogOut, User, Lock, Mail, HeartPulse, Sparkles, AlertCircle
 } from 'lucide-react';
 
-const API_URL = 'http://localhost:3001/api';
+const API_URL = '/api';
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem('token') || '');
