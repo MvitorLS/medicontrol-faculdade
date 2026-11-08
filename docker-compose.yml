@@ -3,8 +3,10 @@ services:
     build: ./backend
     restart: unless-stopped
     environment:
-      - JWT_SECRET=${JWT_SECRET}
-      - DB_PATH=/data/database.sqlite
+      NODE_ENV: production
+      PORT: 3001
+      DB_PATH: /data/database.sqlite
+      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-em-producao}
     volumes:
       - medicontrol-data:/data
 

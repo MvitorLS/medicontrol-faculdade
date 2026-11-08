@@ -1,0 +1,22 @@
+@use '../styles/variables' as *;
+
+.row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: $bg; border: 1.5px solid transparent;
+  &.overdue { background: $warning-bg; border-color: #fcd34d; }
+  &.taken { background: #f0fdf4; }
+}
+.time { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: $primary-700; min-width: 66px; font-variant-numeric: tabular-nums; }
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column;
+  strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  span { color: $muted; font-size: 12.5px; }
+}
+.actions { display: flex; align-items: center; gap: 8px; }
+.late { font-size: 12px; font-weight: 700; color: $warning; margin-right: 4px; }
+.btn { width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; transition: transform 0.1s; &:hover { transform: scale(1.08); } }
+.ok { background: $success-bg; color: $success; &:hover { background: $success; color: #fff; } }
+.no { background: $danger-bg; color: $danger; &:hover { background: $danger; color: #fff; } }
+.undo { width: 30px; height: 30px; background: $primary-50; color: $primary-700; }
+.tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.tag_taken { background: $success-bg; color: $success; }
+.tag_skipped { background: $primary-100; color: $primary-700; }
+.tag_missed { background: $danger-bg; color: $danger; }
+.tag_pending { background: $warning-bg; color: $warning; }

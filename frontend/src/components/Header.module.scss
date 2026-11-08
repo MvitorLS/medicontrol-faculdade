@@ -1,0 +1,23 @@
+@use '../styles/variables' as *;
+
+.header { display: flex; align-items: center; gap: 12px; padding: 20px 32px; @include mobile { padding: 16px; } }
+.menu { display: none; border: 0; background: $surface; border-radius: 12px; padding: 10px; box-shadow: $shadow; @include tablet { display: block; } }
+.search {
+  flex: 1; min-width: 0; max-width: 440px; display: flex; align-items: center; gap: 10px; background: $surface;
+  border-radius: 14px; padding: 0 16px; box-shadow: $shadow; color: $muted;
+  input { flex: 1; border: 0; outline: 0; background: none; padding: 13px 0; min-width: 0; }
+  &:focus-within { outline: 2px solid $primary-500; }
+}
+.actions { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0; @include mobile { gap: 8px; } }
+.icon { @include mobile { &:nth-of-type(2) { display: none; } }
+  position: relative; width: 42px; height: 42px; border-radius: 12px; border: 0; background: $surface;
+  box-shadow: $shadow; color: $primary-700; display: grid; place-items: center;
+  &:hover { background: $primary-50; }
+}
+.badge {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: $danger; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center;
+}
+.user { display: flex; @include mobile { padding-left: 0; } align-items: center; gap: 10px; padding-left: 6px; font-weight: 600; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: $gradient; color: #fff; display: grid; place-items: center; font-weight: 700; }
+.name { @include mobile { display: none; } }

@@ -1,0 +1,16 @@
+@use '../styles/variables' as *;
+
+.table { width: 100%; border-collapse: collapse;
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: $muted; padding: 0 12px 12px; }
+  td { padding: 14px 12px; border-top: 1px solid $border; vertical-align: middle; }
+  td:nth-child(3) { min-width: 200px; }
+  strong, small { display: block; } small { color: $muted; }
+  @include mobile {
+    thead { display: none; }
+    tr { display: block; padding: 10px 0; border-top: 1px solid $border; }
+    td { display: flex; justify-content: space-between; align-items: center; border: 0; padding: 6px 0; &::before { content: attr(data-label); color: $muted; font-size: 12px; } }
+    td:nth-child(3) { min-width: 0; }
+  }
+}
+.form { display: flex; flex-direction: column; gap: 18px; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; }

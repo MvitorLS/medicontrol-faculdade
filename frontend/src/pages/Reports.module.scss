@@ -1,0 +1,27 @@
+@use '../styles/variables' as *;
+
+.body { margin-top: 20px; }
+.top { display: grid; grid-template-columns: 260px 1fr; gap: 20px; @include tablet { grid-template-columns: 1fr; } }
+.ringCard { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: $muted; }
+.ring { width: 160px; }
+.ringValue { font-size: 28px; font-weight: 800; fill: $text; font-family: 'Plus Jakarta Sans', sans-serif; }
+.ringLabel { font-size: 11px; fill: $muted; }
+.counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-content: center; @include mobile { grid-template-columns: 1fr; } }
+.bars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; height: 200px; align-items: end; }
+.col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; font-size: 11px; color: $muted; text-transform: capitalize;
+  .stack { width: min(100%, 36px); display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; min-height: 4px; }
+  .stack i { display: block; min-height: 3px; }
+}
+.taken { background: $primary-600; }
+.skipped { background: #f59e0b; }
+.missed { background: $danger; }
+.legend { display: flex; gap: 18px; justify-content: center; margin-top: 14px; font-size: 12.5px; color: $muted;
+  i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+}
+.meds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.medHead { display: flex; justify-content: space-between; margin-bottom: 6px; span { color: $muted; font-size: 13px; } }
+.track { height: 10px; border-radius: 5px; background: $primary-50; overflow: hidden; div { height: 100%; background: $gradient; border-radius: 5px; } }
+
+@media print {
+  :global(aside), :global(header) { display: none !important; }
+}
