@@ -1,0 +1,11 @@
+@use '../styles/variables' as *;
+
+.card { background: $surface; border-radius: $radius; box-shadow: $shadow; padding: 18px; display: flex; gap: 14px; align-items: center; }
+.icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
+.primary { background: $primary-100; color: $primary-600; }
+.success { background: $success-bg; color: $success; }
+.warning { background: $warning-bg; color: $warning; }
+.danger { background: $danger-bg; color: $danger; }
+.label { color: $muted; font-size: 13px; font-weight: 500; }
+.value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; font-weight: 800; line-height: 1.2; }
+.hint { font-size: 12px; color: $muted; }

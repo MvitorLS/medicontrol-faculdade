@@ -1,75 +1,60 @@
-# 🏥 MediControl — Sistema de Controle de Medicamentos
+# MediControl
 
-> **Projeto Final Acadêmico — Programação / Desenvolvimento Web (IFPR)**  
-> **Objetivo:** Aplicação Fullstack com Frameworks e Banco de Dados Relacional Local (**Critério Nota A**).
+Controle de medicamentos e métricas de saúde (pressão, glicemia, frequência cardíaca e peso), com leitura automática de receitas (PDF ou foto) por OCR.
 
----
+> Projeto acadêmico. Ferramenta de organização pessoal: **não substitui orientação médica**.
 
-## 🎯 Proposta do Projeto
-O **MediControl** é um sistema web desenvolvido para auxiliar pacientes e cuidadores no controle e organização de remédios diários. O usuário pode criar uma conta, cadastrar seus medicamentos com dosagem, horário e instruções, acompanhar o progresso diário de doses tomadas em tempo real e gerenciar seu tratamento de forma simples e intuitiva.
+## Stack
 
----
+| Camada | Tecnologias |
+|---|---|
+| Front-end | React 19, TypeScript, Vite, SASS + CSS Modules, Context API, Hooks (`useState`, `useEffect`, `useContext`, `useRef`, `useMemo`, `useCallback` e hooks próprios), React Router |
+| Back-end | Node.js, Express 5, TypeScript (POO com classes de serviço), JWT + bcrypt, multer |
+| Banco de dados | SQLite via Sequelize |
+| OCR | tesseract.js (local, idioma português) + pdf-parse |
+| APIs do navegador | Notification API (lembretes), File/Drag & Drop, localStorage, Print |
 
-## 🚀 Arquitetura e Tecnologias
+## Funcionalidades
 
-### 1. Front-end (Framework)
-* **React 19** + **Vite**
-* Interface moderna, responsiva e rápida (sem recarregar a página - SPA).
-* Ícones vetoriais com **Lucide React**.
-* Barra de progresso dinâmica calculando a taxa de doses tomadas no dia.
+- Login e cadastro (JWT).
+- CRUD de medicamentos (tipo, dosagem, horários, estoque, período).
+- Agenda diária/semanal com marcação de dose tomada/pulada/desfazer; estoque baixa sozinho.
+- Histórico com filtros, alertas de estoque baixo e reposição.
+- Métricas de saúde com gráfico de evolução (SVG feito à mão).
+- Leitura de receita: envia PDF/foto, o OCR extrai os medicamentos, você revisa e cadastra.
+- Relatórios de adesão ao tratamento.
+- Lembretes via Notification API.
 
-### 2. Back-end (Framework)
-* **Node.js** + **Express**
-* API RESTful com rotas autenticadas e protegidas via **JSON Web Tokens (JWT)**.
-* Criptografia de senhas com **Bcrypt.js**.
-* Endpoints para cadastro/login e CRUD completo de medicamentos.
+## Como rodar (desenvolvimento)
 
-### 3. Banco de Dados Relacional
-* **SQLite Relacional** gerenciado pelo ORM **Sequelize**.
-* Execução **100% local e offline**, criando automaticamente o arquivo `database.sqlite` com tabelas relacionais de `usuarios` e `medicamentos`.
-
----
-
-## 💻 Como Rodar o Projeto
-
-### Passo 1: Iniciar o Back-end
-Abra um terminal na pasta do backend:
 ```bash
-cd backend
-npm install
-npm start
-```
-O backend iniciará em: `http://localhost:3001`
+# back-end (porta 3001)
+cd backend && npm install
+npm run seed      # cria o usuário demo
+npm run dev
 
-### Passo 2: Iniciar o Front-end
-Abra outro terminal na pasta do frontend:
-```bash
-cd frontend
-npm install
+# front-end (porta 5173, proxy /api -> 3001)
+cd frontend && npm install
 npm run dev
 ```
-Abra o navegador em: **`http://localhost:5173`**
 
----
+Conta de demonstração: `demo@medicontrol.com` / `demo1234`
 
-## 🧪 Como Testar
+Testes do back-end: `cd backend && npm test`
 
-1. Acesse `http://localhost:5173`.
-2. Faça login com o usuário de teste:
-   * **E-mail:** `matheus@teste.com`
-   * **Senha:** `123456`
-   *(Ou clique em **Cadastre-se** e crie uma nova conta com qualquer e-mail/senha).*
-3. No painel, clique em **"Novo Medicamento"** para cadastrar seu primeiro remédio (Ex: *Losartana 50mg às 08:00*).
-4. Clique no botão **"Tomar Dose"** no cartão do remédio:
-   * A barra de progresso diário atualizará automaticamente para **100%**.
-   * Os dados serão salvos em tempo real no banco de dados local.
+## Docker
 
----
+```bash
+JWT_SECRET=um-segredo-forte docker compose up -d --build
+# http://localhost:8080
+```
 
-## 📋 Atendimento aos Critérios de Avaliação (Nota A)
+O banco fica no volume `medicontrol-data`. Para criar o usuário demo no container:
+`docker compose exec backend node dist/seed.js`
 
-| Requisito do Professor | Implementação no Projeto |
-| :--- | :--- |
-| **Front-end com Framework** | Implementado com **React 19 + Vite** (SPA, Componentes, Hooks). |
-| **Back-end com Framework** | Implementado com **Node.js + Express** (API REST, JWT, Bcrypt). |
-| **Banco de Dados** | **SQLite Relacional** conectado via **Sequelize ORM** (Modelagem relacional, chaves estrangeiras). |
+## Estrutura
+
+```
+backend/src   config/ models/ services/ (ScheduleService, StockService, StatsService, PrescriptionParser, OcrService) routes/ middleware/
+frontend/src  components/ pages/ context/ hooks/ services/ (ApiClient) styles/
+```

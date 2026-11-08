@@ -1,0 +1,13 @@
+@use '../styles/variables' as *;
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.card { display: flex; flex-direction: column; gap: 14px;
+  header { display: flex; align-items: center; gap: 12px; h3 { font-size: 16px; } span { color: $muted; font-size: 12.5px; } > :last-child { margin-left: auto; } }
+  footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+}
+.inactive { opacity: 0.65; }
+.icon { width: 44px; height: 44px; border-radius: 13px; background: $primary-50; color: $primary-600; display: grid; place-items: center; flex-shrink: 0; }
+.times { display: flex; flex-wrap: wrap; gap: 6px; }
+.notes { color: $muted; font-size: 13px; }
+.confirm { line-height: 1.5; color: $muted; strong { color: $text; } }
+.confirmActions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
