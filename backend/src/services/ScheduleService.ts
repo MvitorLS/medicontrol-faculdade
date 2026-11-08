@@ -1,7 +1,7 @@
 import { Op } from 'sequelize';
 import { DoseLog, Medication } from '../models';
 
-export type DoseView = 'pending' | 'taken' | 'skipped' | 'missed';
+export type DoseView = 'pending' | 'taken' | 'skipped' | 'missed' | 'snoozed';
 export type Period = 'manha' | 'tarde' | 'noite';
 
 /** "Relogio" do cliente: evita problemas de fuso horario no servidor. */
@@ -19,7 +19,9 @@ export interface ScheduledDose {
   time: string;
   period: Period;
   status: DoseView;
-  overdue: boolean; // pendente e ja passou do horario (somente hoje)
+  units: number; // unidades por administracao
+  snoozedUntil: string | null; // HH:MM, quando adiada
+  overdue: boolean; // pendente/adiada e ja passou do horario (somente hoje)
   takenAt: string | null;
 }
 
@@ -67,8 +69,10 @@ export class ScheduleService {
         for (const time of med.times) {
           const log = logByKey.get(`${med.id}|${date}|${time}`);
           let status: DoseView;
-          if (log) status = log.status;
+          if (log && log.status === 'snoozed') status = date < clock.today ? 'missed' : 'snoozed';
+          else if (log) status = log.status;
           else status = date < clock.today ? 'missed' : 'pending';
+          const dueAt = status === 'snoozed' ? (log?.snoozedUntil ?? time) : time;
           doses.push({
             medicationId: med.id,
             name: med.name,
@@ -78,7 +82,9 @@ export class ScheduleService {
             time,
             period: periodOf(time),
             status,
-            overdue: status === 'pending' && date === clock.today && time < clock.now,
+            units: med.unitsPerDose,
+            snoozedUntil: status === 'snoozed' ? (log?.snoozedUntil ?? null) : null,
+            overdue: (status === 'pending' || status === 'snoozed') && date === clock.today && dueAt < clock.now,
             takenAt: log?.takenAt ? log.takenAt.toISOString() : null,
           });
         }

@@ -21,7 +21,7 @@ export type MedicationType = (typeof MEDICATION_TYPES)[number];
 export const METRIC_TYPES = ['pressao', 'glicemia', 'frequencia', 'peso'] as const;
 export type MetricType = (typeof METRIC_TYPES)[number];
 
-export type DoseStatus = 'taken' | 'skipped';
+export type DoseStatus = 'taken' | 'skipped' | 'snoozed';
 
 export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
   declare id: CreationOptional<number>;
@@ -39,7 +39,9 @@ export class Medication extends Model<
   declare name: string;
   declare type: MedicationType;
   declare dosage: string;
-  declare quantity: number; // unidades em estoque
+  declare quantity: number; // unidades em estoque (quantidade atual)
+  declare initialQuantity: number; // quantidade inicial da caixa/tratamento
+  declare minStock: number; // alerta quando quantity <= minStock
   declare unitsPerDose: number; // unidades consumidas a cada dose
   declare times: string[]; // horarios "HH:MM"
   declare startDate: string; // YYYY-MM-DD
@@ -56,6 +58,7 @@ export class DoseLog extends Model<InferAttributes<DoseLog>, InferCreationAttrib
   declare time: string; // HH:MM
   declare status: DoseStatus;
   declare takenAt: Date | null;
+  declare snoozedUntil: string | null; // HH:MM, quando adiada
 }
 
 export class Metric extends Model<InferAttributes<Metric>, InferCreationAttributes<Metric>> {
@@ -86,6 +89,8 @@ Medication.init(
     type: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'comprimido' },
     dosage: { type: DataTypes.STRING(60), allowNull: false, defaultValue: '' },
     quantity: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+    initialQuantity: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+    minStock: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     unitsPerDose: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 },
     times: { type: DataTypes.JSON, allowNull: false },
     startDate: { type: DataTypes.DATEONLY, allowNull: false },
@@ -105,6 +110,7 @@ DoseLog.init(
     time: { type: DataTypes.STRING(5), allowNull: false },
     status: { type: DataTypes.STRING(10), allowNull: false },
     takenAt: { type: DataTypes.DATE, allowNull: true },
+    snoozedUntil: { type: DataTypes.STRING(5), allowNull: true },
   },
   {
     sequelize,

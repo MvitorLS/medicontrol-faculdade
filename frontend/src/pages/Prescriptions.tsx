@@ -2,7 +2,7 @@ import { useRef, useState, type DragEvent } from 'react'
 import { CheckCheck, FileText, Loader2, ScanLine, Trash2, UploadCloud } from 'lucide-react'
 import ui from '../styles/ui.module.scss'
 import styles from './Prescriptions.module.scss'
-import { TYPE_LABELS } from '../components/MedicationForm'
+import { TYPE_LABELS } from '../utils/labels'
 import { useData } from '../context/DataContext'
 import { useToast } from '../context/ToastContext'
 import { ApiError } from '../services/ApiClient'
@@ -64,9 +64,10 @@ export default function Prescriptions() {
     const start = toISODate(new Date())
     let ok = 0
     for (const r of chosen) {
+      const qty = r.durationDays ? r.durationDays * r.timesPerDay : 30
       try {
         await saveMedication({
-          name: r.name.trim(), type: r.type, dosage: r.dosage.trim(), quantity: r.durationDays ? r.durationDays * r.timesPerDay : 30,
+          name: r.name.trim(), type: r.type, dosage: r.dosage.trim(), quantity: qty, initialQuantity: qty, minStock: r.times.length * 3,
           unitsPerDose: 1, times: r.times, startDate: start, endDate: r.durationDays ? addDays(start, r.durationDays - 1) : null, notes: r.instruction || null,
         })
         ok++
@@ -84,7 +85,7 @@ export default function Prescriptions() {
         <section className={ui.card}>
           <div className={`${styles.drop} ${drag ? styles.over : ''}`} onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)} onDrop={onDrop}
             onClick={() => input.current?.click()} role="button" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && input.current?.click()}>
-            <UploadCloud size={34} />
+            <UploadCloud size={24} strokeWidth={1.75} />
             <strong>Arraste a receita aqui ou clique para escolher</strong>
             <span>PNG, JPG, WEBP ou PDF · até 10 MB</span>
             <input ref={input} type="file" accept={ACCEPT} hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
@@ -92,10 +93,10 @@ export default function Prescriptions() {
 
           {file && (
             <div className={styles.file}>
-              {preview ? <img src={preview} alt="Prévia da receita" /> : <FileText size={34} />}
+              {preview ? <img src={preview} alt="Prévia da receita" /> : <FileText size={24} strokeWidth={1.75} />}
               <div><strong>{file.name}</strong><span>{(file.size / 1024).toFixed(0)} KB</span></div>
               <button className={`${ui.btn} ${ui.primary}`} onClick={scan} disabled={busy}>
-                {busy ? <><Loader2 size={16} className={styles.spin} /> Lendo...</> : <><ScanLine size={16} /> Ler receita</>}
+                {busy ? <><Loader2 size={16} strokeWidth={1.75} className={styles.spin} /> Lendo...</> : <><ScanLine size={16} strokeWidth={1.75} /> Ler receita</>}
               </button>
             </div>
           )}
@@ -105,7 +106,7 @@ export default function Prescriptions() {
 
         {rows && rows.length > 0 && (
           <section className={ui.card}>
-            <div className={ui.cardTitle}><h2>Medicamentos encontrados</h2><span className={ui.pill}>Revise e ajuste</span></div>
+            <div className={ui.cardTitle}><h2>Medicamentos encontrados</h2><span className={ui.muted}>Revise e ajuste antes de salvar</span></div>
             <ul className={styles.rows}>
               {rows.map((r, i) => (
                 <li key={i} className={r.selected ? '' : styles.off}>
@@ -124,12 +125,12 @@ export default function Prescriptions() {
                     </div>
                     <small>{r.durationDays ? `Duração: ${r.durationDays} dia(s) · ` : ''}Trecho: “{r.rawLine}”</small>
                   </div>
-                  <button className={`${ui.iconBtn} ${ui.dangerIcon}`} onClick={() => setRows((x) => x!.filter((_, idx) => idx !== i))} aria-label="Descartar item"><Trash2 size={15} /></button>
+                  <button className={`${ui.iconBtn} ${ui.dangerIcon}`} onClick={() => setRows((x) => x!.filter((_, idx) => idx !== i))} aria-label="Descartar item"><Trash2 size={16} strokeWidth={1.75} /></button>
                 </li>
               ))}
             </ul>
             <div className={styles.footer}>
-              <button className={`${ui.btn} ${ui.primary}`} onClick={registerSelected} disabled={saving}><CheckCheck size={17} /> {saving ? 'Cadastrando...' : 'Cadastrar selecionados'}</button>
+              <button className={`${ui.btn} ${ui.primary}`} onClick={registerSelected} disabled={saving}><CheckCheck size={16} strokeWidth={1.75} /> {saving ? 'Cadastrando...' : 'Cadastrar selecionados'}</button>
             </div>
           </section>
         )}

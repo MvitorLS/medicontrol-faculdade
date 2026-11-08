@@ -1,6 +1,7 @@
 import { Medication } from '../models';
 
-export const LOW_STOCK_DAYS = 3;
+/** Padrao de alerta: 3 dias de uso. */
+export const DEFAULT_MIN_STOCK_DAYS = 3;
 
 export interface MedicationView {
   id: number;
@@ -8,6 +9,8 @@ export interface MedicationView {
   type: string;
   dosage: string;
   quantity: number;
+  initialQuantity: number;
+  minStock: number;
   unitsPerDose: number;
   times: string[];
   startDate: string;
@@ -34,6 +37,8 @@ export class StockService {
       type: med.type,
       dosage: med.dosage,
       quantity: med.quantity,
+      initialQuantity: med.initialQuantity,
+      minStock: med.minStock,
       unitsPerDose: med.unitsPerDose,
       times: med.times,
       startDate: med.startDate,
@@ -42,7 +47,7 @@ export class StockService {
       active: med.active,
       timesPerDay: med.times.length,
       daysLeft,
-      lowStock: daysLeft !== null && daysLeft <= LOW_STOCK_DAYS,
+      lowStock: med.quantity <= med.minStock,
     };
   }
 }

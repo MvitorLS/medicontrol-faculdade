@@ -1,5 +1,8 @@
 @use '../styles/variables' as *;
 
-.box { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 16px; text-align: center; color: $muted; strong { color: $text; font-size: 15px; } }
-.spin { animation: spin 1s linear infinite; color: $primary-500; }
-.emptyIcon { width: 56px; height: 56px; border-radius: 16px; background: $primary-50; color: $primary-600; display: grid; place-items: center; }
+.box {
+  display: flex; flex-direction: column; align-items: center; gap: $s2; padding: $s6 $s4; text-align: center; color: $muted;
+  strong { color: $text; font-weight: 500; font-size: 14px; }
+  button, a { margin-top: $s2; }
+}
+.spin { animation: spin 0.9s linear infinite; color: $secondary; }

@@ -1,145 +1,125 @@
 import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
-import { Pill, CheckCircle2, TrendingUp, PackageX, BellRing, Sunrise, Sun, Moon, CalendarCheck, ArrowRight } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Plus } from 'lucide-react'
 import ui from '../styles/ui.module.scss'
 import styles from './Dashboard.module.scss'
-import StatCard from '../components/StatCard'
-import DoseRow from '../components/DoseRow'
-import StockBar from '../components/StockBar'
+import SummaryStrip from '../components/SummaryStrip'
+import DoseItem from '../components/DoseItem'
+import StockMeter from '../components/StockMeter'
 import { Empty, ErrorState, Loading } from '../components/States'
+import { ICON } from '../components/icons'
 import { useAuth } from '../context/AuthContext'
 import { useData } from '../context/DataContext'
-import { useAsync } from '../hooks/useAsync'
-import { scheduleApi } from '../services/endpoints'
-import { formatDate, greeting, toHHMM } from '../utils/date'
-import type { Dose, Period } from '../types'
+import { useAlerts } from '../hooks/useAlerts'
+import { clock, formatDate, greeting } from '../utils/date'
+import { nextTime } from '../utils/doses'
+import type { Period } from '../types'
 
-const PERIODS: { key: Period; label: string; icon: typeof Sun }[] = [
-  { key: 'manha', label: 'Manhã', icon: Sunrise },
-  { key: 'tarde', label: 'Tarde', icon: Sun },
-  { key: 'noite', label: 'Noite', icon: Moon },
+const PERIODS: { key: Period; label: string }[] = [
+  { key: 'manha', label: 'Manhã' },
+  { key: 'tarde', label: 'Tarde' },
+  { key: 'noite', label: 'Noite' },
 ]
-
-const STATUS_LABEL = { taken: 'Tomado', skipped: 'Pulado', missed: 'Esquecido', pending: 'Pendente' } as const
 
 export default function Dashboard() {
   const { user } = useAuth()
   const { medications, todayDoses, loading, error, reload, markDose } = useData()
-  const report = useAsync(() => scheduleApi.adherence(7), [todayDoses])
-  const recent = useAsync(() => scheduleApi.history(3), [todayDoses])
+  const alerts = useAlerts()
+  const navigate = useNavigate()
+  const today = clock().today
 
-  const active = medications.filter((m) => m.active)
-  const lowStock = active.filter((m) => m.lowStock)
-  const taken = todayDoses.filter((d) => d.status === 'taken').length
-  const nextDose: Dose | undefined = useMemo(() => {
-    const pending = todayDoses.filter((d) => d.status === 'pending')
-    return pending.find((d) => d.overdue) ?? pending.find((d) => d.time >= toHHMM(new Date())) ?? pending[0]
-  }, [todayDoses])
+  const active = useMemo(() => medications.filter((m) => m.active), [medications])
+  const registered = todayDoses.filter((d) => d.status === 'taken' || d.status === 'skipped').length
+  const stockAlerts = alerts.filter((a) => a.kind === 'stock').length
 
   if (loading) return <Loading />
   if (error) return <ErrorState message={error} onRetry={reload} />
+
+  const isDemo = user?.email === 'demo@medicontrol.com'
 
   return (
     <div className={ui.page}>
       <div className={ui.pageHead}>
         <div>
-          <h1>{greeting()}, {user?.name.split(' ')[0]} 👋</h1>
-          <p>{formatDate(new Date().toISOString().slice(0, 10), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1>Visão geral</h1>
+          <p>{greeting()}, {user?.name.split(' ')[0]}. {formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}.</p>
         </div>
+        <Link to="/medicamentos/novo" className={`${ui.btn} ${ui.primary}`}><Plus {...ICON} />Cadastrar medicamento</Link>
       </div>
+
+      {isDemo && <p className={styles.demo}>Conta de demonstração: os dados abaixo são fictícios.</p>}
+
+      <SummaryStrip items={[
+        { label: 'Medicamentos ativos', value: active.length },
+        { label: 'Doses para hoje', value: todayDoses.length },
+        { label: 'Doses registradas', value: `${registered}/${todayDoses.length}`, hint: 'tomadas ou não tomadas' },
+        { label: 'Alertas de estoque', value: stockAlerts, tone: stockAlerts ? 'bad' : undefined },
+      ]} />
 
       <div className={styles.layout}>
-        <div className={ui.stack}>
-          <div className={styles.stats}>
-            <StatCard icon={<Pill size={22} />} label="Medicamentos ativos" value={active.length} />
-            <StatCard icon={<CheckCircle2 size={22} />} label="Doses de hoje" value={`${taken}/${todayDoses.length}`} tone="success" hint="tomadas" />
-            <StatCard icon={<TrendingUp size={22} />} label="Adesão (7 dias)" value={report.data ? `${report.data.rate}%` : '—'} tone="primary" />
-            <StatCard icon={<PackageX size={22} />} label="Estoque baixo" value={lowStock.length} tone={lowStock.length ? 'danger' : 'warning'} hint={lowStock.length ? 'repor em breve' : 'tudo certo'} />
+        <section className={styles.main} aria-labelledby="agenda-h">
+          <div className={ui.cardTitle}>
+            <h2 id="agenda-h">Agenda de hoje</h2>
+            <Link to="/agenda" className={ui.link}>Abrir agenda</Link>
           </div>
+          {todayDoses.length === 0 ? (
+            <Empty title="Nenhuma dose para hoje" hint="Cadastre um medicamento para montar a agenda." action={<Link to="/medicamentos/novo" className={ui.btn}>Cadastrar medicamento</Link>} />
+          ) : (
+            PERIODS.map(({ key, label }) => {
+              const list = todayDoses.filter((d) => d.period === key)
+              if (!list.length) return null
+              const done = list.filter((d) => d.status === 'taken' || d.status === 'skipped').length
+              return (
+                <div key={key} className={styles.period}>
+                  <h3>{label}<span>{done} de {list.length}</span></h3>
+                  <ul>{list.map((d) => <DoseItem key={`${d.medicationId}-${d.time}`} dose={d} onMark={markDose} />)}</ul>
+                </div>
+              )
+            })
+          )}
+        </section>
 
-          <section className={ui.card}>
-            <div className={ui.cardTitle}><h2>Agenda de hoje</h2><Link to="/agenda" className={ui.link}>Ver agenda</Link></div>
-            {todayDoses.length === 0 ? (
-              <Empty icon={<CalendarCheck size={26} />} title="Nenhuma dose para hoje" hint="Cadastre um medicamento para montar sua agenda."
-                action={<Link to="/medicamentos" className={`${ui.btn} ${ui.primary}`}>Cadastrar medicamento</Link>} />
-            ) : (
-              <div className={styles.periods}>
-                {PERIODS.map(({ key, label, icon: Icon }) => {
-                  const list = todayDoses.filter((d) => d.period === key)
-                  if (!list.length) return null
-                  return (
-                    <div key={key}>
-                      <h3 className={styles.period}><Icon size={16} />{label}</h3>
-                      <div className={styles.doses}>
-                        {list.map((d) => <DoseRow key={`${d.medicationId}-${d.time}`} dose={d} onMark={markDose} />)}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </section>
-
-          <section className={ui.card}>
-            <div className={ui.cardTitle}><h2>Medicamentos ativos</h2><Link to="/estoque" className={ui.link}>Ver estoque</Link></div>
-            {active.length === 0 ? <Empty icon={<Pill size={26} />} title="Nenhum medicamento ainda" /> : (
-              <ul className={styles.meds}>
-                {active.map((m) => (
-                  <li key={m.id}>
-                    <span className={styles.medIcon}><Pill size={18} /></span>
-                    <div className={styles.medInfo}><strong>{m.name}</strong><span>{m.dosage} · {m.timesPerDay}x ao dia</span></div>
-                    <StockBar med={m} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-
-        <aside className={ui.stack}>
-          <div className={styles.reminder}>
-            <span className={styles.reminderTag}><BellRing size={14} /> Próximo lembrete</span>
-            {nextDose ? (
-              <>
-                <div className={styles.reminderTime}>{nextDose.time}</div>
-                <strong>{nextDose.name}</strong>
-                <span>{nextDose.dosage}{nextDose.overdue ? ' · atrasado' : ''}</span>
-                <button onClick={() => markDose(nextDose, 'taken')}>Marcar como tomado</button>
-              </>
-            ) : (
-              <>
-                <strong className={styles.allDone}>{todayDoses.length ? 'Tudo em dia por hoje! 🎉' : 'Sem doses hoje'}</strong>
-                <span>{todayDoses.length ? 'Você registrou todas as doses.' : 'Aproveite o dia.'}</span>
-              </>
-            )}
-          </div>
-
-          <section className={ui.card}>
-            <div className={ui.cardTitle}><h2>Alertas de estoque</h2></div>
-            {lowStock.length === 0 ? <p className={styles.muted}>Nenhum medicamento acabando.</p> : (
-              <ul className={styles.alerts}>
-                {lowStock.map((m) => (
-                  <li key={m.id}><PackageX size={16} /><div><strong>{m.name}</strong><span>{m.quantity} un. · {m.daysLeft} dia(s) restantes</span></div></li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className={ui.card}>
-            <div className={ui.cardTitle}><h2>Histórico recente</h2><Link to="/historico" className={ui.link}>Ver tudo <ArrowRight size={12} /></Link></div>
-            {recent.loading ? <Loading /> : !recent.data?.length ? <p className={styles.muted}>Sem registros nos últimos dias.</p> : (
-              <ul className={styles.history}>
-                {recent.data.slice(0, 6).map((d) => (
-                  <li key={`${d.date}-${d.medicationId}-${d.time}`}>
-                    <div><strong>{d.name}</strong><span>{formatDate(d.date)} · {d.time}</span></div>
-                    <em className={`${ui.pill} ${d.status === 'taken' ? ui.pillOk : d.status === 'missed' ? ui.pillBad : ''}`}>{STATUS_LABEL[d.status]}</em>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </aside>
+        <section className={styles.side} aria-labelledby="alertas-h">
+          <h2 id="alertas-h" className={styles.sideTitle}>Alertas</h2>
+          {alerts.length === 0 ? <p className={styles.none}>Nenhum alerta no momento.</p> : (
+            <ul className={styles.alerts}>
+              {alerts.map((a) => (
+                <li key={a.id}>
+                  <Link to={a.to}>
+                    <span className={`${styles.dot} ${a.tone === 'bad' ? styles.bad : styles.warn}`} />
+                    <span><strong>{a.title}</strong><small>{a.detail}</small></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
+
+      <section className={styles.meds} aria-labelledby="ativos-h">
+        <div className={ui.cardTitle}>
+          <h2 id="ativos-h">Medicamentos ativos</h2>
+          <Link to="/medicamentos" className={ui.link}>Ver todos</Link>
+        </div>
+        {active.length === 0 ? <Empty title="Nenhum medicamento ativo" /> : (
+          <div className={ui.tableWrap}>
+            <table className={ui.table}>
+              <thead><tr><th>Medicamento</th><th>Frequência</th><th>Estoque</th><th>Próximo horário</th><th><span className="sr-only">Ações</span></th></tr></thead>
+              <tbody>
+                {active.map((m) => (
+                  <tr key={m.id} className={styles.clickable} onClick={() => navigate(`/medicamentos/${m.id}`)}>
+                    <td><span className={ui.primaryCell}>{m.name}</span><span className={ui.subCell}>{m.dosage}</span></td>
+                    <td>{m.timesPerDay}x ao dia</td>
+                    <td><StockMeter med={m} /></td>
+                    <td className={ui.num}>{nextTime(m, todayDoses, today) ?? '—'}</td>
+                    <td><Link to={`/medicamentos/${m.id}`} className={ui.link} onClick={(e) => e.stopPropagation()}>Detalhes</Link></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

@@ -1,16 +1,11 @@
 @use '../styles/variables' as *;
 
-.stack {
-  position: fixed; right: 20px; bottom: 20px; z-index: 100;
-  display: flex; flex-direction: column; gap: 10px;
-  @include mobile { left: 16px; right: 16px; }
-}
+.stack { position: fixed; right: $s4; bottom: $s4; z-index: 100; display: flex; flex-direction: column; gap: $s2; @include mobile { left: $s4; right: $s4; bottom: calc(56px + #{$s3}); } }
 .toast {
-  display: flex; align-items: center; gap: 10px;
-  background: $surface; border: 1px solid $border; border-left-width: 4px;
-  padding: 12px 16px; border-radius: $radius-sm; box-shadow: $shadow;
-  animation: fade-in 0.2s ease; max-width: 380px; font-weight: 500;
+  display: flex; align-items: center; gap: $s2; background: $text; color: #fff; padding: $s2 $s3; border-radius: $r;
+  max-width: 380px; font-weight: 500; animation: appear 0.15s ease;
+  svg { flex-shrink: 0; }
 }
-.success { border-left-color: $success; svg { color: $success; } }
-.error { border-left-color: $danger; svg { color: $danger; } }
-.info { border-left-color: $primary-500; svg { color: $primary-500; } }
+.success svg { color: #5fc58f; }
+.error svg { color: #ee8c8c; }
+.info svg { color: #a5a8f5; }

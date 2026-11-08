@@ -1,9 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { Activity, Droplet, Heart, Scale, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import ui from '../styles/ui.module.scss'
 import styles from './Health.module.scss'
 import LineChart, { type Series } from '../components/LineChart'
-import StatCard from '../components/StatCard'
+import SummaryStrip from '../components/SummaryStrip'
+import { ICON } from '../components/icons'
 import { Empty, ErrorState, Loading } from '../components/States'
 import { useAsync } from '../hooks/useAsync'
 import { useToast } from '../context/ToastContext'
@@ -12,11 +13,11 @@ import { metricApi } from '../services/endpoints'
 import { formatDateTime, localInputToISO, nowLocalInput } from '../utils/date'
 import type { Metric, MetricType } from '../types'
 
-const META: Record<MetricType, { label: string; unit: string; icon: typeof Heart; min: number; max: number; step: string }> = {
-  pressao: { label: 'Pressão arterial', unit: 'mmHg', icon: Activity, min: 50, max: 260, step: '1' },
-  glicemia: { label: 'Glicemia', unit: 'mg/dL', icon: Droplet, min: 20, max: 600, step: '1' },
-  frequencia: { label: 'Frequência cardíaca', unit: 'bpm', icon: Heart, min: 20, max: 240, step: '1' },
-  peso: { label: 'Peso', unit: 'kg', icon: Scale, min: 2, max: 500, step: '0.1' },
+const META: Record<MetricType, { label: string; unit: string; min: number; max: number; step: string }> = {
+  pressao: { label: 'Pressão arterial', unit: 'mmHg', min: 50, max: 260, step: '1' },
+  glicemia: { label: 'Glicemia', unit: 'mg/dL', min: 20, max: 600, step: '1' },
+  frequencia: { label: 'Frequência cardíaca', unit: 'bpm', min: 20, max: 240, step: '1' },
+  peso: { label: 'Peso', unit: 'kg', min: 2, max: 500, step: '0.1' },
 }
 
 const fmt = (m: Metric) => (m.type === 'pressao' ? `${m.value}/${m.value2}` : String(m.value))
@@ -40,11 +41,11 @@ export default function Health() {
     const point = (m: Metric, y: number) => ({ x: m.measuredAt, y })
     if (type === 'pressao') {
       return [
-        { label: 'Sistólica', color: '#4f46e5', points: sorted.map((m) => point(m, m.value)) },
-        { label: 'Diastólica', color: '#06b6d4', points: sorted.filter((m) => m.value2 !== null).map((m) => point(m, m.value2!)) },
+        { label: 'Sistólica', color: '#3730a3', points: sorted.map((m) => point(m, m.value)) },
+        { label: 'Diastólica', color: '#8c8fe6', points: sorted.filter((m) => m.value2 !== null).map((m) => point(m, m.value2!)) },
       ]
     }
-    return [{ label: meta.label, color: '#4f46e5', points: sorted.map((m) => point(m, m.value)) }]
+    return [{ label: meta.label, color: '#3730a3', points: sorted.map((m) => point(m, m.value)) }]
   }, [sorted, type, meta.label])
 
   const last = sorted.at(-1)
@@ -85,37 +86,36 @@ export default function Health() {
 
   return (
     <div className={ui.page}>
-      <div className={ui.pageHead}><div><h1>Métricas de saúde</h1><p>Registre suas medições e acompanhe a evolução.</p></div></div>
+      <div className={ui.pageHead}><div><h1>Métricas de saúde</h1><p>Registre medições e acompanhe a evolução.</p></div></div>
 
-      <div className={ui.tabs} role="tablist">
-        {(Object.keys(META) as MetricType[]).map((t) => {
-          const Icon = META[t].icon
-          return <button key={t} role="tab" aria-selected={t === type} className={t === type ? ui.on : ''} onClick={() => changeType(t)}><Icon size={15} style={{ verticalAlign: -2, marginRight: 6 }} />{META[t].label}</button>
-        })}
+      <div className={ui.tabs} role="tablist" aria-label="Métrica">
+        {(Object.keys(META) as MetricType[]).map((t) => (
+          <button key={t} role="tab" aria-selected={t === type} className={t === type ? ui.on : ''} onClick={() => changeType(t)}>{META[t].label}</button>
+        ))}
       </div>
 
       <div className={styles.layout}>
-        <div className={ui.stack}>
-          <div className={styles.stats}>
-            <StatCard icon={<meta.icon size={22} />} label="Última medição" value={last ? `${fmt(last)}` : '—'} hint={last ? `${meta.unit} · ${formatDateTime(last.measuredAt)}` : meta.unit} />
-            <StatCard icon={<Activity size={22} />} label="Média" value={avg === null ? '—' : type === 'pressao' ? `${Math.round(avg)}/${Math.round(avg2!)}` : (Math.round(avg * 10) / 10).toString()} hint={`${sorted.length} medições`} tone="success" />
-          </div>
+        <div className={styles.main}>
+          <SummaryStrip items={[
+            { label: 'Última medição', value: last ? fmt(last) : '—', hint: last ? `${meta.unit} · ${formatDateTime(last.measuredAt)}` : meta.unit },
+            { label: 'Média do período', value: avg === null ? '—' : type === 'pressao' ? `${Math.round(avg)}/${Math.round(avg2!)}` : (Math.round(avg * 10) / 10).toString(), hint: `${sorted.length} medições` },
+          ]} />
 
-          <section className={ui.card}>
-            <div className={ui.cardTitle}><h2>Evolução — {meta.label}</h2></div>
+          <section className={styles.section} aria-labelledby="evolucao-h">
+            <h2 id="evolucao-h">Evolução</h2>
             {loading ? <Loading /> : error ? <ErrorState message={error} onRetry={reload} /> : sorted.length === 0 ? (
-              <Empty icon={<meta.icon size={26} />} title="Nenhuma medição ainda" hint="Registre a primeira no formulário ao lado." />
+              <Empty title="Nenhuma medição ainda" hint="Registre a primeira no formulário." />
             ) : <LineChart series={series} unit={type === 'pressao' ? '' : ` ${meta.unit}`} />}
           </section>
 
           {sorted.length > 0 && (
-            <section className={ui.card}>
-              <div className={ui.cardTitle}><h2>Registros</h2></div>
+            <section className={styles.section} aria-labelledby="registros-h">
+              <h2 id="registros-h">Registros</h2>
               <ul className={styles.list}>
                 {[...sorted].reverse().slice(0, 15).map((m) => (
                   <li key={m.id}>
                     <div><strong>{fmt(m)} <small>{meta.unit}</small></strong><span>{formatDateTime(m.measuredAt)}{m.note ? ` · ${m.note}` : ''}</span></div>
-                    <button className={`${ui.iconBtn} ${ui.dangerIcon}`} onClick={() => remove(m)} aria-label="Remover medição"><Trash2 size={15} /></button>
+                    <button className={`${ui.iconBtn} ${ui.dangerIcon}`} onClick={() => remove(m)} aria-label="Remover medição"><Trash2 {...ICON} /></button>
                   </li>
                 ))}
               </ul>
@@ -123,22 +123,22 @@ export default function Health() {
           )}
         </div>
 
-        <form className={`${ui.card} ${styles.form}`} onSubmit={submit} noValidate>
+        <form className={styles.form} onSubmit={submit} noValidate>
           <h2>Nova medição</h2>
           {type === 'pressao' ? (
             <div className={ui.row2}>
-              <label className={ui.field}><span>Sistólica</span><input className={ui.input} type="number" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="120" /></label>
-              <label className={ui.field}><span>Diastólica</span><input className={ui.input} type="number" inputMode="numeric" value={value2} onChange={(e) => setValue2(e.target.value)} placeholder="80" /></label>
+              <label className={ui.field}>Sistólica<input className={ui.input} type="number" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="120" /></label>
+              <label className={ui.field}>Diastólica<input className={ui.input} type="number" inputMode="numeric" value={value2} onChange={(e) => setValue2(e.target.value)} placeholder="80" /></label>
             </div>
           ) : (
-            <label className={ui.field}><span>{meta.label} ({meta.unit})</span>
+            <label className={ui.field}>{meta.label} ({meta.unit})
               <input className={ui.input} type="number" step={meta.step} inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} /></label>
           )}
-          <label className={ui.field}><span>Data e hora</span><input className={ui.input} type="datetime-local" value={when} max={nowLocalInput()} onChange={(e) => setWhen(e.target.value)} /></label>
-          <label className={ui.field}><span>Observação <small>(opcional)</small></span><input className={ui.input} value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: em jejum" /></label>
-          {formError && <div className={styles.error} role="alert">{formError}</div>}
-          <button className={`${ui.btn} ${ui.primary}`} disabled={saving}>{saving ? 'Salvando...' : 'Registrar'}</button>
-          <p className={styles.disclaimer}>Os valores são apenas um registro pessoal. Converse com seu médico sobre os resultados.</p>
+          <label className={ui.field}>Data e hora<input className={ui.input} type="datetime-local" value={when} max={nowLocalInput()} onChange={(e) => setWhen(e.target.value)} /></label>
+          <label className={ui.field}>Observação <small>opcional</small><input className={ui.input} value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: em jejum" /></label>
+          {formError && <p className={ui.fieldError} role="alert">{formError}</p>}
+          <button className={`${ui.btn} ${ui.primary}`} disabled={saving}>{saving ? 'Salvando…' : 'Registrar'}</button>
+          <p className={ui.hint}>Registro pessoal. Converse com seu médico sobre os resultados.</p>
         </form>
       </div>
     </div>

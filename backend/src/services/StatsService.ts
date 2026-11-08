@@ -31,7 +31,7 @@ export interface AdherenceReport {
  */
 export class StatsService {
   adherence(doses: ScheduledDose[]): AdherenceReport {
-    const counted = doses.filter((d) => d.status !== 'pending');
+    const counted = doses.filter((d) => d.status !== 'pending' && d.status !== 'snoozed');
     const byDay = new Map<string, DayStat>();
     const byMed = new Map<number, MedicationStat>();
 

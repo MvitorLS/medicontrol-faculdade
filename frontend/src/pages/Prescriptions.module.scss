@@ -1,26 +1,27 @@
 @use '../styles/variables' as *;
 
-.layout { display: flex; flex-direction: column; gap: 20px; max-width: 880px; }
-.drop { border: 2px dashed $primary-100; border-radius: $radius; padding: 36px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: $primary-600; cursor: pointer; transition: background 0.15s, border-color 0.15s;
-  span { color: $muted; font-size: 13px; } strong { color: $text; }
-  &:hover, &.over { background: $primary-50; border-color: $primary-500; }
+.layout { display: flex; flex-direction: column; gap: $s5; max-width: 840px; }
+.drop {
+  border: 1px dashed $border-strong; border-radius: $r; padding: $s6 $s4; display: flex; flex-direction: column; align-items: center; gap: $s1; text-align: center; color: $primary; cursor: pointer; background: $surface;
+  span { color: $muted; font-size: 12px; } strong { color: $text; font-weight: 500; }
+  &:hover, &.over { background: $primary-soft; border-color: $secondary; }
 }
-.file { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 12px; background: $bg; border-radius: 14px; flex-wrap: wrap;
-  img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
-  div { flex: 1; min-width: 0; display: flex; flex-direction: column; strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } span { color: $muted; font-size: 12.5px; } }
+.file { display: flex; align-items: center; gap: $s3; margin-top: $s4; padding: $s3; border: 1px solid $border; border-radius: $r; flex-wrap: wrap;
+  img { width: 56px; height: 56px; object-fit: cover; border-radius: $r-sm; }
+  div { flex: 1; min-width: 0; display: flex; flex-direction: column; strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; } span { color: $muted; font-size: 12px; } }
 }
-.spin { animation: spin 1s linear infinite; }
-.hint { color: $muted; font-size: 12.5px; margin-top: 10px; }
-.error { background: $danger-bg; color: $danger; padding: 10px 14px; border-radius: 10px; font-weight: 500; margin-top: 14px; }
-.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px;
-  li { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1.5px solid $border; border-radius: 14px; }
+.spin { animation: spin 0.9s linear infinite; }
+.hint { color: $muted; font-size: 12px; margin-top: $s2; }
+.error { background: $danger-soft; color: $danger; padding: $s2 $s3; border-radius: $r-sm; margin-top: $s3; }
+.rows { display: flex; flex-direction: column;
+  li { display: flex; gap: $s3; align-items: flex-start; padding: $s4 0; border-top: 1px solid $border; &:first-child { border-top: 0; padding-top: 0; } }
   li.off { opacity: 0.5; }
-  input[type='checkbox'] { width: 20px; height: 20px; margin-top: 10px; accent-color: $primary-600; }
+  input[type='checkbox'] { width: 16px; height: 16px; margin-top: 9px; accent-color: $primary; }
 }
-.fields { flex: 1; display: grid; grid-template-columns: 1fr 120px 140px; gap: 10px; min-width: 0;
+.fields { flex: 1; display: grid; grid-template-columns: 1fr 120px 140px; gap: $s2; min-width: 0;
   small { grid-column: 1 / -1; color: $muted; font-size: 12px; }
   @include mobile { grid-template-columns: 1fr 1fr; > :first-child { grid-column: 1 / -1; } }
 }
-.times { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; input { width: 120px; } }
-.footer { display: flex; justify-content: flex-end; margin-top: 18px; }
-.raw { white-space: pre-wrap; background: $bg; padding: 14px; border-radius: 12px; font-size: 12.5px; margin: 12px 0 0; }
+.times { grid-column: 1 / -1; display: flex; gap: $s2; flex-wrap: wrap; input { width: 112px; } }
+.footer { display: flex; justify-content: flex-end; margin-top: $s4; }
+.raw { white-space: pre-wrap; background: $bg; padding: $s3; border-radius: $r-sm; font-size: 12px; margin: $s3 0 0; }

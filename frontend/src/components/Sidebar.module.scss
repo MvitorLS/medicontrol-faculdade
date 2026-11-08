@@ -1,35 +1,21 @@
 @use '../styles/variables' as *;
 
 .sidebar {
-  width: 264px; flex-shrink: 0; background: $surface; border-right: 1px solid $border;
-  padding: 24px 16px; display: flex; flex-direction: column; gap: 24px;
-  position: sticky; top: 0; height: 100vh;
-
-  @include tablet {
-    position: fixed; left: 0; top: 0; z-index: 50; transform: translateX(-100%);
-    transition: transform 0.25s ease; box-shadow: $shadow;
-    &.open { transform: none; }
-  }
+  width: $sidebar-w; flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+  background: $surface; border-right: 1px solid $border;
+  display: flex; flex-direction: column; padding: $s4 $s3;
+  @include mobile { display: none; }
 }
-.brand {
-  display: flex; align-items: center; gap: 10px; padding: 0 8px;
-  font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 20px; color: $primary-700;
-}
-.logo {
-  width: 36px; height: 36px; border-radius: 10px; background: $gradient; color: #fff;
-  display: grid; place-items: center;
-}
-.close { display: none; margin-left: auto; border: 0; background: none; color: $muted; @include tablet { display: block; } }
-.nav { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.brand { padding: $s1 $s2 $s5; }
+.nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+.bottom { display: flex; flex-direction: column; gap: 2px; padding-top: $s3; border-top: 1px solid $border; }
+.group { margin: $s4 $s2 $s1; font-size: 11px; font-weight: 500; color: $muted; text-transform: uppercase; letter-spacing: 0.06em; }
 .link {
-  display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px;
-  color: $muted; font-weight: 500; transition: background 0.15s, color 0.15s;
-  &:hover { background: $primary-50; color: $primary-700; }
+  display: flex; align-items: center; gap: $s3; height: 32px; padding: 0 $s2; border-radius: $r-sm; color: $muted; font-weight: 500;
+  position: relative;
+  &:hover { background: $bg; color: $text; text-decoration: none; }
 }
-.active, .active:hover { background: $gradient; color: #fff; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3); }
-.tip {
-  margin-top: auto; background: $primary-50; border-radius: $radius; padding: 16px;
-  color: $primary-700; line-height: 1.45;
-  strong { display: block; margin-bottom: 4px; }
-  p { font-size: 12.5px; color: $muted; }
+.active, .active:hover {
+  color: $primary; background: $primary-soft;
+  &::before { content: ''; position: absolute; left: -$s3; top: 6px; bottom: 6px; width: 2px; background: $primary; border-radius: 2px; }
 }

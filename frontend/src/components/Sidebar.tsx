@@ -1,51 +1,36 @@
 import { NavLink } from 'react-router-dom'
-import {
-  LayoutDashboard, Pill, CalendarDays, History, Boxes, HeartPulse, ScanLine, BarChart3, Settings, Plus, X,
-} from 'lucide-react'
 import styles from './Sidebar.module.scss'
+import Brand from './Brand'
+import { ICON } from './icons'
+import { HEALTH_LINKS, MAIN_LINKS, SETTINGS_LINK } from './nav'
 
-const LINKS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/medicamentos', label: 'Meus medicamentos', icon: Pill },
-  { to: '/agenda', label: 'Agenda', icon: CalendarDays },
-  { to: '/historico', label: 'Histórico', icon: History },
-  { to: '/estoque', label: 'Estoque', icon: Boxes },
-  { to: '/saude', label: 'Métricas de saúde', icon: HeartPulse },
-  { to: '/receitas', label: 'Receitas', icon: ScanLine },
-  { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
-  { to: '/configuracoes', label: 'Configurações', icon: Settings },
-]
+type Item = { to: string; label: string; icon: typeof SETTINGS_LINK.icon }
 
-interface Props { open: boolean; onClose: () => void }
-
-export default function Sidebar({ open, onClose }: Props) {
+function Links({ items }: { items: Item[] }) {
   return (
-    <aside className={`${styles.sidebar} ${open ? styles.open : ''}`}>
-      <div className={styles.brand}>
-        <span className={styles.logo}><Plus size={20} strokeWidth={3} /></span>
-        <span>MediControl</span>
-        <button className={styles.close} onClick={onClose} aria-label="Fechar menu"><X size={20} /></button>
-      </div>
+    <>
+      {items.map(({ to, label, icon: Icon }) => (
+        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}>
+          <Icon {...ICON} />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+    </>
+  )
+}
 
+export default function Sidebar() {
+  return (
+    <aside className={styles.sidebar}>
+      <div className={styles.brand}><Brand /></div>
       <nav className={styles.nav} aria-label="Principal">
-        {LINKS.map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/'}
-            onClick={onClose}
-            className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}
-          >
-            <Icon size={19} />
-            <span>{label}</span>
-          </NavLink>
-        ))}
+        <Links items={MAIN_LINKS} />
+        <span className={styles.group}>Saúde</span>
+        <Links items={HEALTH_LINKS} />
       </nav>
-
-      <div className={styles.tip}>
-        <strong>Dica</strong>
-        <p>Ative os lembretes em Configurações para ser avisado na hora de cada dose.</p>
-      </div>
+      <nav className={styles.bottom} aria-label="Preferências">
+        <Links items={[SETTINGS_LINK]} />
+      </nav>
     </aside>
   )
 }

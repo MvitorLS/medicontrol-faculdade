@@ -1,9 +1,0 @@
-@use '../styles/variables' as *;
-
-.wrap { display: flex; align-items: center; gap: 10px; }
-.bar { flex: 1; height: 8px; background: $primary-50; border-radius: 4px; overflow: hidden; min-width: 60px; }
-.fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
-.ok { background: $gradient; }
-.mid { background: #f59e0b; }
-.low { background: $danger; }
-.text { font-size: 12px; color: $muted; white-space: nowrap; font-weight: 500; }

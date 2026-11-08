@@ -1,23 +1,48 @@
 @use '../styles/variables' as *;
 
-.header { display: flex; align-items: center; gap: 12px; padding: 20px 32px; @include mobile { padding: 16px; } }
-.menu { display: none; border: 0; background: $surface; border-radius: 12px; padding: 10px; box-shadow: $shadow; @include tablet { display: block; } }
+.header { display: flex; align-items: center; gap: $s4; padding: $s4 $s6; @include mobile { padding: $s3 $s4; gap: $s3; } }
+.mobileBrand { display: none; @include mobile { display: block; } }
 .search {
-  flex: 1; min-width: 0; max-width: 440px; display: flex; align-items: center; gap: 10px; background: $surface;
-  border-radius: 14px; padding: 0 16px; box-shadow: $shadow; color: $muted;
-  input { flex: 1; border: 0; outline: 0; background: none; padding: 13px 0; min-width: 0; }
-  &:focus-within { outline: 2px solid $primary-500; }
+  flex: 1; min-width: 0; max-width: 360px; height: 34px; display: flex; align-items: center; gap: $s2; padding: 0 $s3;
+  background: $surface; border: 1px solid $border-strong; border-radius: $r-sm; color: $muted;
+  input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; }
+  &:focus-within { border-color: $secondary; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14); }
+  kbd { font: inherit; font-size: 11px; border: 1px solid $border; border-radius: 4px; padding: 0 5px; color: $muted; @include mobile { display: none; } }
+  @include mobile { max-width: none; }
 }
-.actions { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0; @include mobile { gap: 8px; } }
-.icon { @include mobile { &:nth-of-type(2) { display: none; } }
-  position: relative; width: 42px; height: 42px; border-radius: 12px; border: 0; background: $surface;
-  box-shadow: $shadow; color: $primary-700; display: grid; place-items: center;
-  &:hover { background: $primary-50; }
+.actions { margin-left: auto; display: flex; align-items: center; gap: $s2; @include mobile { margin-left: 0; } }
+.anchor { position: relative; }
+.icon {
+  position: relative; width: 34px; height: 34px; display: grid; place-items: center;
+  background: $surface; border: 1px solid $border-strong; border-radius: $r-sm; color: $muted;
+  &:hover { color: $primary; background: $bg; }
 }
-.badge {
-  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
-  background: $danger; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center;
+.count {
+  position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+  background: $primary; color: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center;
 }
-.user { display: flex; @include mobile { padding-left: 0; } align-items: center; gap: 10px; padding-left: 6px; font-weight: 600; }
-.avatar { width: 42px; height: 42px; border-radius: 50%; background: $gradient; color: #fff; display: grid; place-items: center; font-weight: 700; }
-.name { @include mobile { display: none; } }
+.profile {
+  display: flex; align-items: center; gap: $s2; height: 34px; padding: 0 $s2 0 3px; border-radius: $r-sm;
+  background: none; border: 1px solid transparent; font-weight: 500;
+  &:hover { background: $surface; border-color: $border; }
+}
+.avatar { width: 28px; height: 28px; border-radius: 6px; background: $primary-soft; color: $primary; display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+.name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; @include mobile { display: none; } }
+.popover {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: 300px; max-width: calc(100vw - 32px);
+  background: $surface; border: 1px solid $border; border-radius: $r; padding: $s2;
+  box-shadow: 0 8px 24px rgba(32, 33, 42, 0.12);
+  h3 { padding: $s2 $s2 $s1; }
+  ul { display: flex; flex-direction: column; }
+  a { display: flex; gap: $s2; padding: $s2; border-radius: $r-sm; color: $text; &:hover { background: $bg; text-decoration: none; } }
+  strong { display: block; font-weight: 500; }
+  small { display: block; color: $muted; font-size: 12px; }
+}
+.none, .email { padding: $s2; color: $muted; font-size: 12px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+.bad { background: $danger; }
+.warn { background: $warning; }
+.item {
+  display: flex; align-items: center; gap: $s3; width: 100%; height: 32px; padding: 0 $s2; border: 0; background: none; border-radius: $r-sm; color: $text; font-size: 13px; text-align: left;
+  &:hover { background: $bg; text-decoration: none; }
+}

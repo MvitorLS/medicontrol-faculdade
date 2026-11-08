@@ -1,0 +1,5 @@
+@use '../styles/variables' as *;
+
+.brand { display: inline-flex; align-items: center; gap: $s2; font-weight: 600; font-size: 14px; letter-spacing: -0.01em; color: $text; }
+
+.hideMobile { @include mobile { display: none; } }

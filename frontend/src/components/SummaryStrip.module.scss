@@ -1,0 +1,20 @@
+@use '../styles/variables' as *;
+
+.strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 0;
+  background: $surface; border: 1px solid $border; border-radius: $r;
+  @include mobile { grid-template-columns: repeat(2, 1fr); }
+}
+.item {
+  padding: $s4 $s5; border-left: 1px solid $border; display: flex; flex-direction: column; gap: 2px;
+  &:first-child { border-left: 0; }
+  dt { font-size: 12px; color: $muted; }
+  dd { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  span { font-size: 12px; color: $muted; }
+  @include mobile {
+    &:nth-child(odd) { border-left: 0; }
+    &:nth-child(n + 3) { border-top: 1px solid $border; }
+  }
+}
+.warn { color: $warning; }
+.bad { color: $danger; }

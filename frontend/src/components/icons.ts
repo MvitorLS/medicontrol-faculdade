@@ -1,0 +1,2 @@
+/** Tamanho e espessura unicos para todos os icones Lucide. */
+export const ICON = { size: 16, strokeWidth: 1.75 } as const

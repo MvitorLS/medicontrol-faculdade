@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { HttpError, TIME_RE, requireDate } from '../errors';
 import { authRequired } from '../middleware/auth';
 import { DoseLog, MEDICATION_TYPES, Medication, MedicationType } from '../models';
-import { StockService } from '../services/StockService';
+import { DEFAULT_MIN_STOCK_DAYS, StockService } from '../services/StockService';
 
 export const medicationsRouter = Router();
 medicationsRouter.use(authRequired);
@@ -23,6 +23,17 @@ function parseBody(body: Record<string, unknown>) {
     throw new HttpError(400, 'Unidades por dose deve ser ao menos 1.');
   }
 
+  const initialRaw = body.initialQuantity;
+  const initialQuantity = initialRaw === undefined || initialRaw === '' || initialRaw === null ? undefined : Number(initialRaw);
+  if (initialQuantity !== undefined && (!Number.isInteger(initialQuantity) || initialQuantity < 0)) {
+    throw new HttpError(400, 'A quantidade inicial deve ser um numero inteiro maior ou igual a zero.');
+  }
+  const minRaw = body.minStock;
+  const minStock = minRaw === undefined || minRaw === '' || minRaw === null ? undefined : Number(minRaw);
+  if (minStock !== undefined && (!Number.isInteger(minStock) || minStock < 0)) {
+    throw new HttpError(400, 'A quantidade minima deve ser um numero inteiro maior ou igual a zero.');
+  }
+
   const times = Array.isArray(body.times) ? (body.times as unknown[]).map(String) : [];
   if (times.length === 0) throw new HttpError(400, 'Informe ao menos um horario.');
   if (times.some((t) => !TIME_RE.test(t))) throw new HttpError(400, 'Horario invalido (use HH:MM).');
@@ -41,6 +52,8 @@ function parseBody(body: Record<string, unknown>) {
     type,
     dosage: String(body.dosage ?? '').trim().slice(0, 60),
     quantity,
+    initialQuantity: initialQuantity ?? quantity,
+    minStock: minStock ?? uniqueTimes.length * unitsPerDose * DEFAULT_MIN_STOCK_DAYS,
     unitsPerDose,
     times: uniqueTimes,
     startDate,

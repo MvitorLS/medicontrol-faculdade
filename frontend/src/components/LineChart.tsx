@@ -59,8 +59,8 @@ export default function LineChart({ series, unit = '', band, height = 260 }: Pro
           const pts = s.points.map((p) => ({ cx: px(xs.indexOf(p.x)), cy: py(p.y), p }))
           return (
             <g key={s.label}>
-              <polyline fill="none" stroke={s.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" points={pts.map((q) => `${q.cx},${q.cy}`).join(' ')} />
-              {pts.map((q) => <circle key={q.p.x} cx={q.cx} cy={q.cy} r={hover === xs.indexOf(q.p.x) ? 6 : 3.5} fill="#fff" stroke={s.color} strokeWidth={2} />)}
+              <polyline fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" points={pts.map((q) => `${q.cx},${q.cy}`).join(' ')} />
+              {pts.map((q) => <circle key={q.p.x} cx={q.cx} cy={q.cy} r={hover === xs.indexOf(q.p.x) ? 5 : 3} fill="#fff" stroke={s.color} strokeWidth={2} />)}
             </g>
           )
         })}

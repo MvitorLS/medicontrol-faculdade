@@ -1,12 +1,18 @@
 @use '../styles/variables' as *;
 
-.strip { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-.days { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-.day { background: $surface; border: 1.5px solid transparent; border-radius: 14px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: $shadow;
-  span { font-size: 12px; color: $muted; text-transform: capitalize; }
-  strong { font-size: 18px; font-family: 'Plus Jakarta Sans', sans-serif; }
-  &.today { border-color: $primary-500; }
-  &.on { background: $gradient; color: #fff; span { color: rgba(255, 255, 255, 0.8); } }
+.layout { display: grid; grid-template-columns: 296px minmax(0, 1fr); gap: $s6; align-items: start; @include tablet { grid-template-columns: minmax(0, 1fr); } }
+.calendar { background: $surface; border: 1px solid $border; border-radius: $r; padding: $s4; }
+.calHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: $s3; h2 { text-transform: capitalize; } div { display: flex; gap: 2px; } }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.wd { font-size: 11px; color: $muted; padding-bottom: $s1; text-transform: uppercase; }
+.day {
+  position: relative; height: 36px; border: 1px solid transparent; background: none; border-radius: $r-sm; font-variant-numeric: tabular-nums; font-size: 13px;
+  &:hover { background: $bg; }
+  i { position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: $secondary; }
+  &.today { border-color: $primary-line; color: $primary; font-weight: 600; }
+  &.on { background: $primary; color: #fff; font-weight: 500; i { background: #fff; } }
 }
-.list { display: flex; flex-direction: column; gap: 10px; }
-.note { color: $muted; font-size: 12.5px; text-align: center; }
+.legend { margin-top: $s3; font-size: 12px; color: $muted; display: flex; align-items: center; gap: $s2; i { width: 4px; height: 4px; border-radius: 50%; background: $secondary; } }
+.day_list { min-width: 0; }
+.period { & + & { margin-top: $s5; } h3 { padding-bottom: $s2; } }
+.note { color: $muted; font-size: 12px; margin: $s3 0; }

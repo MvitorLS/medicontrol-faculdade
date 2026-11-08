@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { Plus, ShieldCheck, BellRing, ScanLine, HeartPulse } from 'lucide-react'
 import styles from './Login.module.scss'
 import ui from '../styles/ui.module.scss'
+import Brand from '../components/Brand'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../services/ApiClient'
 
@@ -31,52 +31,36 @@ export default function Login() {
     }
   }
 
-  const fillDemo = () => { setMode('login'); setEmail('demo@medicontrol.com'); setPassword('demo1234') }
-
   return (
     <div className={styles.page}>
-      <section className={styles.hero}>
-        <div className={styles.brand}><span><Plus size={22} strokeWidth={3} /></span> MediControl</div>
-        <h1>Seus remédios e sua saúde, no controle.</h1>
-        <p>Organize horários, acompanhe o estoque e registre pressão, glicemia e peso em um só lugar.</p>
-        <ul>
-          <li><BellRing size={20} /> Lembretes na hora de cada dose</li>
-          <li><ScanLine size={20} /> Leitura automática de receitas</li>
-          <li><HeartPulse size={20} /> Evolução das suas métricas de saúde</li>
-          <li><ShieldCheck size={20} /> Seus dados ficam protegidos por login</li>
-        </ul>
-      </section>
+      <form className={styles.card} onSubmit={submit} noValidate>
+        <Brand />
+        <div className={styles.head}>
+          <h1>{mode === 'login' ? 'Entrar' : 'Criar conta'}</h1>
+          <p>{mode === 'login' ? 'Acesse sua agenda de medicamentos.' : 'Cadastre-se para organizar seus medicamentos.'}</p>
+        </div>
 
-      <section className={styles.formSide}>
-        <form className={styles.card} onSubmit={submit} noValidate>
-          <h2>{mode === 'login' ? 'Bem-vindo de volta' : 'Criar conta'}</h2>
-          <p className={styles.sub}>{mode === 'login' ? 'Entre para ver sua agenda de hoje.' : 'Leva menos de um minuto.'}</p>
+        {mode === 'register' && (
+          <label className={ui.field}>Nome
+            <input className={ui.input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
+        )}
+        <label className={ui.field}>E-mail
+          <input className={ui.input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+        <label className={ui.field}>Senha
+          <input className={ui.input} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
 
-          {mode === 'register' && (
-            <label className={ui.field}><span>Nome</span>
-              <input className={ui.input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
-          )}
-          <label className={ui.field}><span>E-mail</span>
-            <input className={ui.input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
-          <label className={ui.field}><span>Senha</span>
-            <input className={ui.input} type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
+        {error && <p className={ui.fieldError} role="alert">{error}</p>}
 
-          {error && <div className={styles.error} role="alert">{error}</div>}
+        <button className={`${ui.btn} ${ui.primary} ${styles.submit}`} disabled={busy}>{busy ? 'Aguarde…' : mode === 'login' ? 'Entrar' : 'Criar conta'}</button>
 
-          <button className={`${ui.btn} ${ui.primary}`} disabled={busy}>
-            {busy ? 'Aguarde...' : mode === 'login' ? 'Entrar' : 'Criar conta'}
-          </button>
-          {mode === 'login' && <button type="button" className={ui.btn} onClick={fillDemo}>Usar conta de demonstração</button>}
-
-          <p className={styles.switch}>
-            {mode === 'login' ? 'Ainda não tem conta?' : 'Já tem conta?'}{' '}
-            <button type="button" className={ui.link} onClick={() => { setError(''); setMode(mode === 'login' ? 'register' : 'login') }}>
-              {mode === 'login' ? 'Cadastre-se' : 'Entrar'}
-            </button>
-          </p>
-        </form>
-      </section>
+        <p className={styles.switch}>
+          {mode === 'login' ? 'Não tem conta?' : 'Já tem conta?'}{' '}
+          <button type="button" className={ui.link} onClick={() => { setError(''); setMode(mode === 'login' ? 'register' : 'login') }}>{mode === 'login' ? 'Cadastre-se' : 'Entrar'}</button>
+        </p>
+        {mode === 'login' && (
+          <p className={styles.demo}>Demonstração: <button type="button" className={ui.link} onClick={() => { setEmail('demo@medicontrol.com'); setPassword('demo1234') }}>preencher conta de teste</button></p>
+        )}
+      </form>
     </div>
   )
 }

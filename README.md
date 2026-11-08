@@ -16,14 +16,15 @@ Controle de medicamentos e métricas de saúde (pressão, glicemia, frequência 
 
 ## Funcionalidades
 
-- Login e cadastro (JWT).
-- CRUD de medicamentos (tipo, dosagem, horários, estoque, período).
-- Agenda diária/semanal com marcação de dose tomada/pulada/desfazer; estoque baixa sozinho.
-- Histórico com filtros, alertas de estoque baixo e reposição.
-- Métricas de saúde com gráfico de evolução (SVG feito à mão).
-- Leitura de receita: envia PDF/foto, o OCR extrai os medicamentos, você revisa e cadastra.
-- Relatórios de adesão ao tratamento.
-- Lembretes via Notification API.
+- Login e cadastro (JWT); conta de demonstração identificada na tela.
+- Visão geral com resumo do dia, agenda por período, alertas e medicamentos ativos.
+- CRUD de medicamentos em página própria (novo/editar) com validação e confirmação ao excluir.
+- Doses: tomei, adiar (15 min, 30 min, 1 h), não tomei e desfazer; o estoque baixa sozinho.
+- Estoque inicial, atual e mínimo, com alertas de estoque baixo, fim de tratamento e doses pendentes.
+- Agenda em calendário mensal com a lista de doses do dia.
+- Histórico, relatórios de adesão e métricas de saúde com gráfico SVG feito à mão.
+- Leitura de receita: PDF/foto, OCR local (Tesseract), revisão e cadastro.
+- Lembretes via Notification API; navegação inferior no celular e acessibilidade (foco, rótulos, contraste).
 
 ## Como rodar (desenvolvimento)
 

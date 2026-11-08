@@ -1,12 +1,11 @@
 import 'dotenv/config';
 import { app } from './app';
-import { sequelize } from './config/database';
+import { syncDatabase } from './config/migrate';
 import './models';
 
 const PORT = Number(process.env.PORT) || 3001;
 
-sequelize
-  .sync()
+syncDatabase()
   .then(() => {
     app.listen(PORT, () => console.log(`MediControl API rodando na porta ${PORT}`));
   })

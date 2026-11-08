@@ -21,8 +21,8 @@ export const medicationApi = {
 
 export const scheduleApi = {
   day: (date: string) => api.get<Dose[]>('/schedule', { date, ...clock() }),
-  mark: (d: Pick<Dose, 'medicationId' | 'date' | 'time'>, status: DoseStatus) =>
-    api.post<{ medication: Medication }>('/doses', { medicationId: d.medicationId, date: d.date, time: d.time, status }),
+  mark: (d: Pick<Dose, 'medicationId' | 'date' | 'time'>, status: DoseStatus, snoozedUntil?: string) =>
+    api.post<{ medication: Medication }>('/doses', { medicationId: d.medicationId, date: d.date, time: d.time, status, snoozedUntil }),
   history: (days: number) => api.get<Dose[]>('/history', { days, ...clock() }),
   adherence: (days: number) => api.get<AdherenceReport>('/reports/adherence', { days, ...clock() }),
 }

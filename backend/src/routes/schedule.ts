@@ -41,8 +41,12 @@ scheduleRouter.post('/doses', async (req, res) => {
   const { medicationId, time } = req.body ?? {};
   const date = requireDate(req.body?.date, 'date');
   const rawStatus = String(req.body?.status ?? '');
-  if (!['taken', 'skipped', 'pending'].includes(rawStatus)) {
-    throw new HttpError(400, 'Status deve ser taken, skipped ou pending.');
+  if (!['taken', 'skipped', 'snoozed', 'pending'].includes(rawStatus)) {
+    throw new HttpError(400, 'Status deve ser taken, skipped, snoozed ou pending.');
+  }
+  const snoozedUntil = rawStatus === 'snoozed' ? String(req.body?.snoozedUntil ?? '') : null;
+  if (rawStatus === 'snoozed' && !TIME_RE.test(snoozedUntil ?? '')) {
+    throw new HttpError(400, 'Informe o novo horario da dose adiada (HH:MM).');
   }
   const status = rawStatus as DoseStatus | 'pending';
 
@@ -64,7 +68,7 @@ scheduleRouter.post('/doses', async (req, res) => {
       await existing?.destroy({ transaction });
     } else if (existing) {
       await existing.update(
-        { status, takenAt: willBeTaken ? new Date() : null },
+        { status, takenAt: willBeTaken ? new Date() : null, snoozedUntil },
         { transaction },
       );
     } else {
@@ -76,6 +80,7 @@ scheduleRouter.post('/doses', async (req, res) => {
           time,
           status,
           takenAt: willBeTaken ? new Date() : null,
+          snoozedUntil,
         },
         { transaction },
       );
@@ -97,7 +102,7 @@ scheduleRouter.get('/history', async (req, res) => {
   const clock = clockFrom(req);
   const days = daysParam(req, 14);
   const doses = await schedule.range(req.userId, addDays(clock.today, -(days - 1)), clock.today, clock);
-  res.json(doses.filter((d) => d.status !== 'pending').reverse());
+  res.json(doses.filter((d) => d.status !== 'pending' && d.status !== 'snoozed').reverse());
 });
 
 // Relatorio de adesao

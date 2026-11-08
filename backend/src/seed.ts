@@ -1,12 +1,13 @@
 import bcrypt from 'bcryptjs';
 import 'dotenv/config';
 import { sequelize } from './config/database';
+import { syncDatabase } from './config/migrate';
 import { DoseLog, Medication, Metric, User } from './models';
 import { addDays } from './services/ScheduleService';
 
 /** Cria um usuario de demonstracao com medicamentos, historico e metricas. */
 async function seed() {
-  await sequelize.sync();
+  await syncDatabase();
   const email = 'demo@medicontrol.com';
   const old = await User.findOne({ where: { email } });
   if (old) {
@@ -24,11 +25,11 @@ async function seed() {
 
   const today = new Date().toISOString().slice(0, 10);
   const meds = await Medication.bulkCreate([
-    { userId: user.id, name: 'Losartana', type: 'comprimido', dosage: '50mg', quantity: 24, unitsPerDose: 1, times: ['08:00'], startDate: addDays(today, -60), endDate: null, notes: 'Tomar com agua, de preferencia pela manha.' },
-    { userId: user.id, name: 'Metformina', type: 'comprimido', dosage: '850mg', quantity: 5, unitsPerDose: 1, times: ['08:00', '20:00'], startDate: addDays(today, -60), endDate: null, notes: 'Tomar apos as refeicoes.' },
-    { userId: user.id, name: 'Omeprazol', type: 'capsula', dosage: '20mg', quantity: 18, unitsPerDose: 1, times: ['07:00'], startDate: addDays(today, -30), endDate: null, notes: 'Em jejum.' },
-    { userId: user.id, name: 'Vitamina D', type: 'gotas', dosage: '2000UI', quantity: 40, unitsPerDose: 2, times: ['12:00'], startDate: addDays(today, -20), endDate: null, notes: null },
-    { userId: user.id, name: 'Amoxicilina', type: 'capsula', dosage: '500mg', quantity: 12, unitsPerDose: 1, times: ['06:00', '14:00', '22:00'], startDate: addDays(today, -3), endDate: addDays(today, 4), notes: 'Tratamento de 7 dias.' },
+    { userId: user.id, name: 'Losartana', initialQuantity: 30, minStock: 5, type: 'comprimido', dosage: '50mg', quantity: 24, unitsPerDose: 1, times: ['08:00'], startDate: addDays(today, -60), endDate: null, notes: 'Tomar com agua, de preferencia pela manha.' },
+    { userId: user.id, name: 'Metformina', initialQuantity: 60, minStock: 6, type: 'comprimido', dosage: '850mg', quantity: 5, unitsPerDose: 1, times: ['08:00', '20:00'], startDate: addDays(today, -60), endDate: null, notes: 'Tomar apos as refeicoes.' },
+    { userId: user.id, name: 'Omeprazol', initialQuantity: 28, minStock: 5, type: 'capsula', dosage: '20mg', quantity: 18, unitsPerDose: 1, times: ['07:00'], startDate: addDays(today, -30), endDate: null, notes: 'Em jejum.' },
+    { userId: user.id, name: 'Vitamina D', initialQuantity: 60, minStock: 8, type: 'gotas', dosage: '2000UI', quantity: 40, unitsPerDose: 2, times: ['12:00'], startDate: addDays(today, -20), endDate: null, notes: null },
+    { userId: user.id, name: 'Amoxicilina', initialQuantity: 21, minStock: 6, type: 'capsula', dosage: '500mg', quantity: 12, unitsPerDose: 1, times: ['06:00', '14:00', '22:00'], startDate: addDays(today, -3), endDate: addDays(today, 4), notes: 'Tratamento de 7 dias.' },
   ]);
 
   // historico dos ultimos 7 dias: quase tudo tomado, algumas puladas/esquecidas

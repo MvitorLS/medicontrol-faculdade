@@ -30,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           const Icon = ICONS[t.kind]
           return (
             <div key={t.id} className={`${styles.toast} ${styles[t.kind]}`}>
-              <Icon size={18} />
+              <Icon size={16} strokeWidth={1.75} />
               <span>{t.message}</span>
             </div>
           )

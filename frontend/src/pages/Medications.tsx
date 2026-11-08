@@ -1,27 +1,42 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Pencil, Pill, Plus, Trash2 } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import ui from '../styles/ui.module.scss'
 import styles from './Medications.module.scss'
-import Drawer from '../components/Drawer'
-import MedicationForm, { TYPE_LABELS } from '../components/MedicationForm'
-import StockBar from '../components/StockBar'
+import ConfirmDialog from '../components/ConfirmDialog'
+import StockMeter from '../components/StockMeter'
 import { Empty, ErrorState, Loading } from '../components/States'
+import { ICON } from '../components/icons'
 import { useData } from '../context/DataContext'
+import { clock } from '../utils/date'
+import { nextTime } from '../utils/doses'
+import { TYPE_LABELS } from '../utils/labels'
 import type { Medication } from '../types'
 
+const FILTERS = [
+  { key: 'todos', label: 'Todos' },
+  { key: 'ativos', label: 'Ativos' },
+  { key: 'baixo', label: 'Estoque baixo' },
+  { key: 'encerrados', label: 'Encerrados' },
+] as const
+type Filter = (typeof FILTERS)[number]['key']
+
 export default function Medications() {
-  const { medications, loading, error, reload, saveMedication, removeMedication } = useData()
+  const { medications, todayDoses, loading, error, reload, removeMedication } = useData()
   const [params] = useSearchParams()
   const q = (params.get('q') ?? '').toLowerCase()
-  const [editing, setEditing] = useState<Medication | null>(null)
-  const [open, setOpen] = useState(false)
+  const [filter, setFilter] = useState<Filter>('todos')
   const [toDelete, setToDelete] = useState<Medication | null>(null)
+  const navigate = useNavigate()
+  const today = clock().today
 
-  const list = useMemo(() => medications.filter((m) => m.name.toLowerCase().includes(q)), [medications, q])
-
-  const openNew = () => { setEditing(null); setOpen(true) }
-  const openEdit = (m: Medication) => { setEditing(m); setOpen(true) }
+  const list = useMemo(() => medications.filter((m) => {
+    if (q && !m.name.toLowerCase().includes(q)) return false
+    if (filter === 'ativos') return m.active
+    if (filter === 'baixo') return m.active && m.lowStock
+    if (filter === 'encerrados') return !m.active
+    return true
+  }), [medications, q, filter])
 
   if (loading) return <Loading />
   if (error) return <ErrorState message={error} onRetry={reload} />
@@ -29,50 +44,63 @@ export default function Medications() {
   return (
     <div className={ui.page}>
       <div className={ui.pageHead}>
-        <div><h1>Meus medicamentos</h1><p>{q ? `Resultados para "${q}"` : 'Cadastre e gerencie seus tratamentos.'}</p></div>
-        <button className={`${ui.btn} ${ui.primary}`} onClick={openNew}><Plus size={18} /> Novo medicamento</button>
+        <div><h1>Medicamentos</h1><p>{q ? `Resultados para “${params.get('q')}”` : `${medications.length} cadastrado${medications.length === 1 ? '' : 's'}`}</p></div>
+        <Link to="/medicamentos/novo" className={`${ui.btn} ${ui.primary}`}><Plus {...ICON} />Cadastrar medicamento</Link>
+      </div>
+
+      <div className={styles.toolbar}>
+        <div className={ui.tabs} role="tablist" aria-label="Filtro">
+          {FILTERS.map((f) => <button key={f.key} role="tab" aria-selected={filter === f.key} className={filter === f.key ? ui.on : ''} onClick={() => setFilter(f.key)}>{f.label}</button>)}
+        </div>
       </div>
 
       {list.length === 0 ? (
         <div className={ui.card}>
-          <Empty icon={<Pill size={26} />} title={q ? 'Nenhum medicamento encontrado' : 'Você ainda não cadastrou medicamentos'}
-            hint={q ? 'Tente outro nome.' : 'Cadastre manualmente ou leia uma receita.'}
-            action={!q && <button className={`${ui.btn} ${ui.primary}`} onClick={openNew}>Cadastrar agora</button>} />
+          <Empty
+            title={medications.length === 0 ? 'Nenhum medicamento cadastrado' : 'Nenhum resultado'}
+            hint={medications.length === 0 ? 'Cadastre manualmente ou leia uma receita.' : 'Ajuste o filtro ou a pesquisa.'}
+            action={medications.length === 0 ? <Link to="/medicamentos/novo" className={`${ui.btn} ${ui.primary}`}>Cadastrar medicamento</Link> : undefined}
+          />
         </div>
       ) : (
-        <div className={styles.grid}>
-          {list.map((m) => (
-            <article key={m.id} className={`${ui.card} ${styles.card} ${m.active ? '' : styles.inactive}`}>
-              <header>
-                <span className={styles.icon}><Pill size={20} /></span>
-                <div><h3>{m.name}</h3><span>{m.dosage} · {TYPE_LABELS[m.type]}</span></div>
-                {!m.active && <span className={ui.pill}>Encerrado</span>}
-              </header>
-              <div className={styles.times}>{m.times.map((t) => <span key={t} className={ui.pill}>{t}</span>)}</div>
-              <StockBar med={m} />
-              {m.notes && <p className={styles.notes}>{m.notes}</p>}
-              <footer>
-                <button className={`${ui.btn} ${ui.small}`} onClick={() => openEdit(m)}><Pencil size={14} /> Editar</button>
-                <button className={`${ui.iconBtn} ${ui.dangerIcon}`} onClick={() => setToDelete(m)} aria-label={`Remover ${m.name}`}><Trash2 size={16} /></button>
-              </footer>
-            </article>
-          ))}
+        <div className={`${ui.card} ${styles.tableCard}`}>
+          <div className={ui.tableWrap}>
+            <table className={`${ui.table} ${styles.responsive}`}>
+              <thead>
+                <tr><th>Medicamento</th><th>Frequência</th><th>Estoque</th><th>Próximo horário</th><th>Status</th><th><span className="sr-only">Ações</span></th></tr>
+              </thead>
+              <tbody>
+                {list.map((m) => (
+                  <tr key={m.id} onClick={() => navigate(`/medicamentos/${m.id}`)} className={styles.row}>
+                    <td data-label="Medicamento">
+                      <Link to={`/medicamentos/${m.id}`} className={ui.primaryCell} onClick={(e) => e.stopPropagation()}>{m.name}</Link>
+                      <span className={ui.subCell}>{m.dosage} · {TYPE_LABELS[m.type]}</span>
+                    </td>
+                    <td data-label="Frequência">{m.timesPerDay}x ao dia<span className={ui.subCell}>{m.times.join(' · ')}</span></td>
+                    <td data-label="Estoque"><StockMeter med={m} /></td>
+                    <td data-label="Próximo horário" className={ui.num}>{nextTime(m, todayDoses, today) ?? '—'}</td>
+                    <td data-label="Status">
+                      {!m.active ? <span className={ui.pill}>Encerrado</span> : m.lowStock ? <span className={`${ui.pill} ${ui.pillWarn}`}>Estoque baixo</span> : <span className={`${ui.pill} ${ui.pillOk}`}>Em uso</span>}
+                    </td>
+                    <td className={styles.actions} onClick={(e) => e.stopPropagation()}>
+                      <Link to={`/medicamentos/${m.id}`} className={ui.iconBtn} aria-label={`Editar ${m.name}`}><Pencil {...ICON} /></Link>
+                      <button className={`${ui.iconBtn} ${ui.dangerIcon}`} onClick={() => setToDelete(m)} aria-label={`Remover ${m.name}`}><Trash2 {...ICON} /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
-      <Drawer open={open} title={editing ? 'Editar medicamento' : 'Novo medicamento'} onClose={() => setOpen(false)}>
-        <MedicationForm key={editing?.id ?? 'new'} initial={editing} onCancel={() => setOpen(false)} onSubmit={(data) => saveMedication(data, editing?.id)} />
-      </Drawer>
-
-      <Drawer open={!!toDelete} variant="modal" title="Remover medicamento?" onClose={() => setToDelete(null)}>
-        <p className={styles.confirm}>
-          <strong>{toDelete?.name}</strong> e todo o histórico de doses dele serão apagados. Essa ação não pode ser desfeita.
-        </p>
-        <div className={styles.confirmActions}>
-          <button className={ui.btn} onClick={() => setToDelete(null)}>Cancelar</button>
-          <button className={`${ui.btn} ${ui.danger}`} onClick={async () => { if (toDelete) await removeMedication(toDelete.id); setToDelete(null) }}>Remover</button>
-        </div>
-      </Drawer>
+      <ConfirmDialog
+        open={!!toDelete}
+        title="Remover medicamento"
+        message={`“${toDelete?.name}” e todo o histórico de doses dele serão apagados. Essa ação não pode ser desfeita.`}
+        onCancel={() => setToDelete(null)}
+        onConfirm={async () => { if (toDelete) await removeMedication(toDelete.id); setToDelete(null) }}
+      />
     </div>
   )
 }

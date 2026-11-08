@@ -1,0 +1,8 @@
+@use '../styles/variables' as *;
+
+.wrap { position: relative; }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 130px; padding: $s1;
+  background: $surface; border: 1px solid $border; border-radius: $r; box-shadow: 0 8px 24px rgba(32, 33, 42, 0.12);
+  button { width: 100%; text-align: left; border: 0; background: none; height: 30px; padding: 0 $s2; border-radius: $r-sm; font-size: 13px; &:hover { background: $bg; } }
+}

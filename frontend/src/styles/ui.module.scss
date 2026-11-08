@@ -1,50 +1,100 @@
 @use './variables' as *;
 
-.page { max-width: 1280px; margin: 0 auto; }
-.pageHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 8px 0 24px; flex-wrap: wrap;
-  h1 { font-size: 28px; font-weight: 800; }
-  p { color: $muted; margin-top: 4px; }
+// ---------- Estrutura de pagina ----------
+.page { max-width: 1120px; margin: 0 auto; }
+.pageHead {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: $s4; flex-wrap: wrap;
+  margin: $s2 0 $s5;
+  p { color: $muted; margin-top: $s1; }
 }
-.card { background: $surface; border-radius: $radius; box-shadow: $shadow; padding: 20px; }
-.cardTitle { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px;
-  h2 { font-size: 17px; font-weight: 700; }
-}
-.link { font-size: 13px; font-weight: 600; background: none; border: 0; color: $primary-600; padding: 0; }
-.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; @include tablet { grid-template-columns: 1fr; } }
-.stack { display: flex; flex-direction: column; gap: 20px; }
+.stack { display: flex; flex-direction: column; gap: $s5; }
 
+// Painel: superficie solida com borda fina (sem sombra)
+.card { min-width: 0; background: $surface; border: 1px solid $border; border-radius: $r; padding: $s4 $s5; }
+.cardTitle {
+  display: flex; align-items: center; justify-content: space-between; gap: $s2; margin-bottom: $s3;
+}
+.link {
+  font-size: 12px; font-weight: 500; background: none; border: 0; padding: 0; color: $primary;
+  display: inline-flex; align-items: center; gap: $s1;
+  &:hover { text-decoration: underline; }
+}
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $s5; @include tablet { grid-template-columns: minmax(0, 1fr); } }
+.muted { color: $muted; }
+
+// ---------- Botoes ----------
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px;
-  padding: 11px 18px; font-weight: 600; background: $primary-50; color: $primary-700; transition: filter 0.15s, transform 0.1s;
-  &:hover:not(:disabled) { filter: brightness(0.96); }
-  &:active:not(:disabled) { transform: scale(0.98); }
-  &:disabled { opacity: 0.55; cursor: not-allowed; }
+  display: inline-flex; align-items: center; justify-content: center; gap: $s2;
+  height: 32px; padding: 0 $s3; border-radius: $r-sm; font-weight: 500; font-size: 13px; white-space: nowrap;
+  background: $surface; color: $text; border: 1px solid $border-strong; transition: background 0.12s, border-color 0.12s;
+  &:hover:not(:disabled) { background: $bg; text-decoration: none; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
-.primary { background: $gradient; color: #fff; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28); }
-.danger { background: $danger-bg; color: $danger; }
-.small { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
-.iconBtn { width: 34px; height: 34px; border-radius: 10px; border: 0; background: $primary-50; color: $primary-700; display: grid; place-items: center;
-  &:hover { filter: brightness(0.95); }
-  &.dangerIcon { background: $danger-bg; color: $danger; }
+.primary {
+  background: $gradient; color: #fff; border-color: transparent;
+  &:hover:not(:disabled) { background: $gradient; filter: brightness(1.08); }
+}
+.ghost { border-color: transparent; background: transparent; color: $muted; &:hover:not(:disabled) { background: $primary-soft; color: $primary; } }
+.danger { color: $danger; border-color: #ecc7c7; &:hover:not(:disabled) { background: $danger-soft; } }
+.small { height: 28px; padding: 0 $s2; font-size: 12px; }
+.iconBtn {
+  width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: $r-sm;
+  border: 1px solid transparent; background: transparent; color: $muted;
+  &:hover { background: $primary-soft; color: $primary; }
+  &.dangerIcon:hover { background: $danger-soft; color: $danger; }
 }
 
-.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px;
-  > span small { font-weight: 400; color: $muted; }
+// ---------- Formularios ----------
+.field { display: flex; flex-direction: column; gap: $s1; font-size: 12px; font-weight: 500; color: $text;
+  small { font-weight: 400; color: $muted; }
 }
 .input {
-  width: 100%; border: 1.5px solid $border; border-radius: 12px; padding: 11px 14px; background: $surface; font-weight: 400; transition: border-color 0.15s;
-  &:focus { outline: 0; border-color: $primary-500; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+  width: 100%; height: 34px; padding: 0 $s3; background: $surface; color: $text;
+  border: 1px solid $border-strong; border-radius: $r-sm; font-size: 13px; font-weight: 400;
+  transition: border-color 0.12s, box-shadow 0.12s;
+  &::placeholder { color: #a3a5b0; }
+  &:hover { border-color: #b9bcc7; }
+  &:focus { outline: 0; border-color: $secondary; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14); }
+  &[aria-invalid='true'] { border-color: $danger; }
 }
-.fieldError { color: $danger; font-size: 12.5px; font-weight: 500; }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; @include mobile { grid-template-columns: 1fr; } }
+textarea.input { height: auto; padding: $s2 $s3; resize: vertical; min-height: 72px; }
+select.input { padding-right: $s2; }
+.hint { font-size: 12px; font-weight: 400; color: $muted; }
+.fieldError { color: $danger; font-size: 12px; font-weight: 400; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: $s4; @include mobile { grid-template-columns: 1fr; } }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: $s4; @include mobile { grid-template-columns: 1fr; } }
 
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: $primary-50; color: $primary-700; }
-.pillOk { background: $success-bg; color: $success; }
-.pillWarn { background: $warning-bg; color: $warning; }
-.pillBad { background: $danger-bg; color: $danger; }
+// ---------- Indicadores de status (discretos) ----------
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: $muted; white-space: nowrap;
+  &::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: $border-strong; }
+}
+.pillOk { color: $success; &::before { background: $success; } }
+.pillWarn { color: $warning; &::before { background: $warning; } }
+.pillBad { color: $danger; &::before { background: $danger; } }
+.pillInfo { color: $primary; &::before { background: $secondary; } }
 
-.tabs { display: flex; gap: 6px; background: $surface; border-radius: 14px; padding: 5px; box-shadow: $shadow; width: fit-content; max-width: 100%; overflow-x: auto;
-  button { border: 0; background: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; color: $muted; white-space: nowrap;
-    &.on { background: $gradient; color: #fff; }
+// ---------- Controle segmentado ----------
+.tabs {
+  display: inline-flex; padding: 2px; gap: 2px; background: #eceef2; border-radius: $r; max-width: 100%; overflow-x: auto;
+  button {
+    border: 0; background: none; height: 28px; padding: 0 $s3; border-radius: $r-sm; font-size: 12px; font-weight: 500; color: $muted; white-space: nowrap;
+    &:hover { color: $text; }
+    &.on { background: $surface; color: $primary; box-shadow: 0 0 0 1px $border; }
   }
+}
+
+// ---------- Tabelas ----------
+.tableWrap { position: relative; overflow-x: auto; max-width: 100%; }
+.table {
+  width: 100%; border-collapse: collapse;
+  th { text-align: left; font-size: 12px; font-weight: 500; color: $muted; padding: 0 $s3 $s2; border-bottom: 1px solid $border; white-space: nowrap; }
+  td { padding: $s3; border-bottom: 1px solid $border; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #fafbfc; }
+  th:first-child, td:first-child { padding-left: 0; }
+  th:last-child, td:last-child { padding-right: 0; text-align: right; }
+  .primaryCell { font-weight: 500; display: block; }
+  .subCell { color: $muted; font-size: 12px; display: block; }
+  .num { font-variant-numeric: tabular-nums; }
 }

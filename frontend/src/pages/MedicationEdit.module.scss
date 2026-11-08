@@ -1,0 +1,19 @@
+@use '../styles/variables' as *;
+
+.back { display: inline-flex; align-items: center; gap: $s1; color: $muted; font-size: 12px; margin-top: $s2; &:hover { color: $primary; text-decoration: none; } }
+.layout { display: grid; grid-template-columns: minmax(0, 640px) 240px; gap: $s6; align-items: start; @include tablet { grid-template-columns: minmax(0, 1fr); } }
+.form { display: flex; flex-direction: column; gap: $s5; min-width: 0; }
+.group {
+  border: 0; border-top: 1px solid $border; margin: 0; padding: $s4 0 0; display: flex; flex-direction: column; gap: $s4; min-width: 0;
+  legend { padding: 0 $s3 0 0; font-size: 15px; font-weight: 600; float: left; width: 100%; margin-bottom: $s1; + * { clear: both; } }
+}
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: $s2; }
+.footer { display: flex; justify-content: flex-end; gap: $s2; padding-top: $s4; border-top: 1px solid $border; }
+.summary {
+  border: 1px solid $border; border-radius: $r; padding: $s4; background: $surface; @include tablet { order: -1; }
+  h2 { margin-bottom: $s3; }
+  dl { margin: 0; display: flex; flex-direction: column; gap: $s3; }
+  div { display: flex; flex-direction: column; gap: 2px; }
+  dt { font-size: 12px; color: $muted; }
+  dd { margin: 0; font-weight: 500; }
+}

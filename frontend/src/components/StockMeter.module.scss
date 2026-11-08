@@ -1,0 +1,9 @@
+@use '../styles/variables' as *;
+
+.wrap { display: flex; align-items: center; gap: $s2; min-width: 120px; }
+.bar { flex: 1; height: 4px; background: #eceef2; border-radius: 2px; overflow: hidden; min-width: 48px; }
+.fill { height: 100%; border-radius: 2px; }
+.ok { background: $secondary; }
+.warn { background: $warning; }
+.bad { background: $danger; }
+.text { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; small { color: $muted; font-size: 12px; } }

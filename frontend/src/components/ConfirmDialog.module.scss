@@ -1,0 +1,4 @@
+@use '../styles/variables' as *;
+
+.text { color: $muted; line-height: 1.55; }
+.actions { display: flex; justify-content: flex-end; gap: $s2; margin-top: $s5; }

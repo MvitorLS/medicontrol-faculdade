@@ -6,6 +6,7 @@ import { Loading } from './components/States'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Medications from './pages/Medications'
+import MedicationEdit from './pages/MedicationEdit'
 import Schedule from './pages/Schedule'
 import HistoryPage from './pages/HistoryPage'
 import Stock from './pages/Stock'
@@ -26,6 +27,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="medicamentos" element={<Medications />} />
+            <Route path="medicamentos/:id" element={<MedicationEdit />} />
             <Route path="agenda" element={<Schedule />} />
             <Route path="historico" element={<HistoryPage />} />
             <Route path="estoque" element={<Stock />} />

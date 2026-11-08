@@ -1,5 +1,5 @@
 export type MedicationType = 'comprimido' | 'capsula' | 'gotas' | 'xarope' | 'injecao' | 'pomada' | 'outro'
-export type DoseStatus = 'pending' | 'taken' | 'skipped' | 'missed'
+export type DoseStatus = 'pending' | 'taken' | 'skipped' | 'missed' | 'snoozed'
 export type Period = 'manha' | 'tarde' | 'noite'
 export type MetricType = 'pressao' | 'glicemia' | 'frequencia' | 'peso'
 
@@ -15,6 +15,8 @@ export interface Medication {
   type: MedicationType
   dosage: string
   quantity: number
+  initialQuantity: number
+  minStock: number
   unitsPerDose: number
   times: string[]
   startDate: string
@@ -28,7 +30,7 @@ export interface Medication {
 
 export type MedicationInput = Pick<
   Medication,
-  'name' | 'type' | 'dosage' | 'quantity' | 'unitsPerDose' | 'times' | 'startDate' | 'endDate' | 'notes'
+  'name' | 'type' | 'dosage' | 'quantity' | 'initialQuantity' | 'minStock' | 'unitsPerDose' | 'times' | 'startDate' | 'endDate' | 'notes'
 >
 
 export interface Dose {
@@ -39,6 +41,8 @@ export interface Dose {
   date: string
   time: string
   period: Period
+  units: number
+  snoozedUntil: string | null
   status: DoseStatus
   overdue: boolean
   takenAt: string | null
