@@ -9,9 +9,9 @@ Controle de medicamentos e métricas de saúde (pressão, glicemia, frequência 
 | Camada | Tecnologias |
 |---|---|
 | Front-end | React 19, TypeScript, Vite, SASS + CSS Modules, Context API, Hooks (`useState`, `useEffect`, `useContext`, `useRef`, `useMemo`, `useCallback` e hooks próprios), React Router |
-| Back-end | Node.js, Express 5, TypeScript (POO com classes de serviço), JWT + bcrypt, multer |
-| Banco de dados | SQLite via Sequelize |
-| OCR | tesseract.js (local, idioma português) + pdf-parse |
+| Back-end | Go (net/http, structs e métodos para os serviços), JWT + bcrypt |
+| Banco de dados | SQLite (database/sql, driver modernc em Go puro) |
+| OCR | Tesseract (português) e pdftotext, instalados no container |
 | APIs do navegador | Notification API (lembretes), File/Drag & Drop, localStorage, Print |
 
 ## Funcionalidades
@@ -28,10 +28,10 @@ Controle de medicamentos e métricas de saúde (pressão, glicemia, frequência 
 ## Como rodar (desenvolvimento)
 
 ```bash
-# back-end (porta 3001)
-cd backend && npm install
-npm run seed      # cria o usuário demo
-npm run dev
+# back-end (porta 3001) - requer Go 1.26+
+cd backend
+go run . seed     # cria o usuário demo
+go run .
 
 # front-end (porta 5173, proxy /api -> 3001)
 cd frontend && npm install
@@ -40,7 +40,9 @@ npm run dev
 
 Conta de demonstração: `demo@medicontrol.com` / `demo1234`
 
-Testes do back-end: `cd backend && npm test`
+Testes do back-end: `cd backend && go test ./...`
+
+Para ler receitas fora do Docker, instale `tesseract-ocr`, `tesseract-ocr-por` e `poppler-utils`.
 
 ## Docker
 
@@ -50,11 +52,11 @@ JWT_SECRET=um-segredo-forte docker compose up -d --build
 ```
 
 O banco fica no volume `medicontrol-data`. Para criar o usuário demo no container:
-`docker compose exec backend node dist/seed.js`
+`docker compose exec backend /app/medicontrol seed`
 
 ## Estrutura
 
 ```
-backend/src   config/ models/ services/ (ScheduleService, StockService, StatsService, PrescriptionParser, OcrService) routes/ middleware/
+backend/      main.go (rotas) auth.go medications.go metrics.go schedule.go stock.go stats.go parser.go ocr.go prescriptions.go db.go seed.go
 frontend/src  components/ pages/ context/ hooks/ services/ (ApiClient) styles/
 ```

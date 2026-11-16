@@ -3,7 +3,7 @@ services:
     build: ./backend
     restart: unless-stopped
     environment:
-      NODE_ENV: production
+      APP_ENV: production
       PORT: 3001
       DB_PATH: /data/database.sqlite
       JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-em-producao}
