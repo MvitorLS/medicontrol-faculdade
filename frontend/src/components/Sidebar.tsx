@@ -1,8 +1,9 @@
 import { NavLink } from 'react-router-dom'
 import {
-  LayoutDashboard, Pill, CalendarDays, History, Boxes, HeartPulse, ScanLine, BarChart3, Settings, Plus, X,
+  LayoutDashboard, Pill, CalendarDays, History, Boxes, HeartPulse, ScanLine, BarChart3, Settings, X,
 } from 'lucide-react'
 import styles from './Sidebar.module.scss'
+import Logo from './Logo'
 
 const LINKS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -22,7 +23,7 @@ export default function Sidebar({ open, onClose }: Props) {
   return (
     <aside className={`${styles.sidebar} ${open ? styles.open : ''}`}>
       <div className={styles.brand}>
-        <span className={styles.logo}><Plus size={20} strokeWidth={3} /></span>
+        <span className={styles.logo}><Logo size={26} /></span>
         <span>MediControl</span>
         <button className={styles.close} onClick={onClose} aria-label="Fechar menu"><X size={20} /></button>
       </div>

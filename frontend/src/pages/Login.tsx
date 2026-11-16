@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { Plus, ShieldCheck, BellRing, ScanLine, HeartPulse } from 'lucide-react'
+import { ShieldCheck, BellRing, ScanLine, HeartPulse } from 'lucide-react'
 import styles from './Login.module.scss'
+import Logo from '../components/Logo'
 import ui from '../styles/ui.module.scss'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../services/ApiClient'
@@ -36,7 +37,7 @@ export default function Login() {
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
-        <div className={styles.brand}><span><Plus size={22} strokeWidth={3} /></span> MediControl</div>
+        <div className={styles.brand}><span><Logo size={28} /></span> MediControl</div>
         <h1>Seus remédios e sua saúde, no controle.</h1>
         <p>Organize horários, acompanhe o estoque e registre pressão, glicemia e peso em um só lugar.</p>
         <ul>

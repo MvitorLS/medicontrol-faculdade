@@ -1,7 +1,7 @@
 @use '../styles/variables' as *;
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; @include tablet { grid-template-columns: minmax(0, 1fr); } }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; @media (min-width: 1500px) { grid-template-columns: repeat(4, minmax(0, 1fr)); } @include mobile { grid-template-columns: minmax(0, 1fr); } }
 .periods { display: flex; flex-direction: column; gap: 18px; }
 .period { display: flex; align-items: center; gap: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: $muted; margin-bottom: 10px; }
 .doses { display: flex; flex-direction: column; gap: 8px; }
@@ -12,7 +12,7 @@
 .medInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; span { color: $muted; font-size: 12.5px; } }
 .reminder {
   background: $gradient; color: #fff; border-radius: $radius; padding: 22px; display: flex; flex-direction: column; gap: 6px;
-  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 12px 28px rgba(13, 148, 136, 0.35);
   strong { font-size: 19px; font-family: 'Plus Jakarta Sans', sans-serif; }
   span { opacity: 0.85; }
   button { margin-top: 12px; border: 0; background: #fff; color: $primary-700; font-weight: 700; padding: 11px; border-radius: 12px; }
