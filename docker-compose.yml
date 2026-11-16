@@ -16,7 +16,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "8080:80"
+      - "${MEDICONTROL_BIND:-0.0.0.0}:${MEDICONTROL_PORT:-8080}:80"
 
 volumes:
   medicontrol-data:

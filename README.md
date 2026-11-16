@@ -60,3 +60,5 @@ O banco fica no volume `medicontrol-data`. Para criar o usuário demo no contain
 backend/      main.go (rotas) auth.go medications.go metrics.go schedule.go stock.go stats.go parser.go ocr.go prescriptions.go db.go seed.go
 frontend/src  components/ pages/ context/ hooks/ services/ (ApiClient) styles/
 ```
+
+Variáveis opcionais do compose: `MEDICONTROL_BIND` (IP em que a porta é publicada, padrão `0.0.0.0`) e `MEDICONTROL_PORT` (padrão `8080`).
