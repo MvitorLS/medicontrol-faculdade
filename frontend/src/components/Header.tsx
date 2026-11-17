@@ -1,15 +1,27 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
-import { Bell, Menu, Moon, Search, Settings, Sun } from 'lucide-react'
+import { NavLink, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
+import {
+  Bell, BarChart3, Boxes, CalendarDays, HeartPulse, History, LayoutDashboard, Moon, Pill, ScanLine, Search, Settings, Sun,
+} from 'lucide-react'
 import styles from './Header.module.scss'
 import { useAuth } from '../context/AuthContext'
 import { useData } from '../context/DataContext'
 import { useDebounce } from '../hooks/useDebounce'
 import { useTheme } from '../context/ThemeContext'
+import Logo from './Logo'
 
-interface Props { onMenu: () => void }
+const LINKS = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/medicamentos', label: 'Medicamentos', icon: Pill },
+  { to: '/agenda', label: 'Agenda', icon: CalendarDays },
+  { to: '/historico', label: 'Histórico', icon: History },
+  { to: '/estoque', label: 'Estoque', icon: Boxes },
+  { to: '/saude', label: 'Saúde', icon: HeartPulse },
+  { to: '/receitas', label: 'Receitas', icon: ScanLine },
+  { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+]
 
-export default function Header({ onMenu }: Props) {
+export default function Header() {
   const { user } = useAuth()
   const { theme, toggle } = useTheme()
   const { todayDoses, medications } = useData()
@@ -33,7 +45,11 @@ export default function Header({ onMenu }: Props) {
 
   return (
     <header className={styles.header}>
-      <button className={styles.menu} onClick={onMenu} aria-label="Abrir menu"><Menu size={22} /></button>
+      <div className={styles.top}>
+      <NavLink to="/" className={styles.brand} aria-label="MediControl">
+        <span className={styles.logo}><Logo size={24} /></span>
+        <span className={styles.brandName}>MediControl</span>
+      </NavLink>
 
       <label className={styles.search}>
         <Search size={18} />
@@ -55,6 +71,16 @@ export default function Header({ onMenu }: Props) {
           <span className={styles.name}>{user?.name.split(' ')[0]}</span>
         </div>
       </div>
+      </div>
+
+      <nav className={styles.nav} aria-label="Principal">
+        {LINKS.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}>
+            <Icon size={17} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </header>
   )
 }
