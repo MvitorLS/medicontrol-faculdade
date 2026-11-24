@@ -32,7 +32,7 @@ export default function Login() {
     }
   }
 
-  const fillDemo = () => { setMode('login'); setEmail('demo@medicontrol.com'); setPassword('demo1234') }
+  const fillDemo = () => { setMode('login'); setEmail('teste@teste.teste'); setPassword('teste123') }
 
   return (
     <div className={styles.page}>

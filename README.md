@@ -38,7 +38,7 @@ cd frontend && npm install
 npm run dev
 ```
 
-Conta de demonstração: `demo@medicontrol.com` / `demo1234`
+Conta de demonstração: `teste@teste.teste` / `teste123`
 
 Testes do back-end: `cd backend && go test ./...`
 

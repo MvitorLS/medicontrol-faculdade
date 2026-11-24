@@ -16,7 +16,7 @@ func runSeed() {
 	if err := seedDemo(db); err != nil {
 		log.Fatal(err)
 	}
-	log.Println("Usuario de demonstracao criado: demo@medicontrol.com / demo1234")
+	log.Println("Usuario de demonstracao criado: teste@teste.teste / teste123")
 }
 
 func localISO(date, hhmm string) string {
@@ -26,15 +26,15 @@ func localISO(date, hhmm string) string {
 
 // seedDemo cria um usuario de demonstracao com medicamentos, historico e metricas.
 func seedDemo(db *sql.DB) error {
-	const email = "demo@medicontrol.com"
+	const email = "teste@teste.teste"
 	if _, err := db.Exec("DELETE FROM usuarios WHERE email = ?", email); err != nil {
 		return err
 	}
-	hash, err := bcrypt.GenerateFromPassword([]byte("demo1234"), 10)
+	hash, err := bcrypt.GenerateFromPassword([]byte("teste123"), 10)
 	if err != nil {
 		return err
 	}
-	res, err := db.Exec("INSERT INTO usuarios (name, email, passwordHash) VALUES (?, ?, ?)", "Matheus Demo", email, string(hash))
+	res, err := db.Exec("INSERT INTO usuarios (name, email, passwordHash) VALUES (?, ?, ?)", "Teste", email, string(hash))
 	if err != nil {
 		return err
 	}
