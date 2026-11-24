@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
-import { Bell, Menu, Search, Settings } from 'lucide-react'
+import { Bell, Menu, Moon, Search, Settings, Sun } from 'lucide-react'
 import styles from './Header.module.scss'
 import { useAuth } from '../context/AuthContext'
 import { useData } from '../context/DataContext'
 import { useDebounce } from '../hooks/useDebounce'
+import { useTheme } from '../context/ThemeContext'
 
 interface Props { onMenu: () => void }
 
 export default function Header({ onMenu }: Props) {
   const { user } = useAuth()
+  const { theme, toggle } = useTheme()
   const { todayDoses, medications } = useData()
   const navigate = useNavigate()
   const location = useLocation()
@@ -43,6 +45,9 @@ export default function Header({ onMenu }: Props) {
         <button className={styles.icon} onClick={() => navigate('/')} aria-label={`Notificações: ${alerts} alertas`}>
           <Bell size={19} />
           {alerts > 0 && <span className={styles.badge}>{alerts}</span>}
+        </button>
+        <button className={styles.icon} onClick={toggle} aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'} title={theme === 'dark' ? 'Tema claro' : 'Tema escuro'}>
+          {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
         </button>
         <button className={styles.icon} onClick={() => navigate('/configuracoes')} aria-label="Configurações"><Settings size={19} /></button>
         <div className={styles.user}>

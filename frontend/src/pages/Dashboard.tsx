@@ -50,7 +50,7 @@ export default function Dashboard() {
 
       <div className={styles.layout}>
         <div className={ui.stack}>
-          <div className={styles.stats}>
+          <div className={ui.statGroup}>
             <StatCard icon={<Pill size={22} />} label="Medicamentos ativos" value={active.length} />
             <StatCard icon={<CheckCircle2 size={22} />} label="Doses de hoje" value={`${taken}/${todayDoses.length}`} tone="success" hint="tomadas" />
             <StatCard icon={<TrendingUp size={22} />} label="Adesão (7 dias)" value={report.data ? `${report.data.rate}%` : '—'} tone="primary" />
@@ -86,7 +86,6 @@ export default function Dashboard() {
               <ul className={styles.meds}>
                 {active.map((m) => (
                   <li key={m.id}>
-                    <span className={styles.medIcon}><Pill size={18} /></span>
                     <div className={styles.medInfo}><strong>{m.name}</strong><span>{m.dosage} · {m.timesPerDay}x ao dia</span></div>
                     <StockBar med={m} />
                   </li>

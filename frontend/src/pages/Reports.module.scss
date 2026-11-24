@@ -6,7 +6,6 @@
 .ring { width: 160px; }
 .ringValue { font-size: 28px; font-weight: 800; fill: $text; font-family: 'Plus Jakarta Sans', sans-serif; }
 .ringLabel { font-size: 11px; fill: $muted; }
-.counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-content: center; @include mobile { grid-template-columns: 1fr; } }
 .bars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; height: 200px; align-items: end; }
 .col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; font-size: 11px; color: $muted; text-transform: capitalize;
   .stack { width: min(100%, 36px); display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; min-height: 4px; }

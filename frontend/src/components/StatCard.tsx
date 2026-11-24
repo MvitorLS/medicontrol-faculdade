@@ -5,13 +5,10 @@ interface Props { icon: ReactNode; label: string; value: string | number; hint?:
 
 export default function StatCard({ icon, label, value, hint, tone = 'primary' }: Props) {
   return (
-    <div className={styles.card}>
-      <span className={`${styles.icon} ${styles[tone]}`}>{icon}</span>
-      <div>
-        <div className={styles.label}>{label}</div>
-        <div className={styles.value}>{value}</div>
-        {hint && <div className={styles.hint}>{hint}</div>}
-      </div>
+    <div className={styles.stat}>
+      <div className={styles.label}><span className={`${styles.icon} ${styles[tone]}`}>{icon}</span>{label}</div>
+      <div className={styles.value}>{value}</div>
+      {hint && <div className={styles.hint}>{hint}</div>}
     </div>
   )
 }

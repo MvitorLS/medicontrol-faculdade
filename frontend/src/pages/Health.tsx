@@ -96,7 +96,7 @@ export default function Health() {
 
       <div className={styles.layout}>
         <div className={ui.stack}>
-          <div className={styles.stats}>
+          <div className={ui.statGroup}>
             <StatCard icon={<meta.icon size={22} />} label="Última medição" value={last ? `${fmt(last)}` : '—'} hint={last ? `${meta.unit} · ${formatDateTime(last.measuredAt)}` : meta.unit} />
             <StatCard icon={<Activity size={22} />} label="Média" value={avg === null ? '—' : type === 'pressao' ? `${Math.round(avg)}/${Math.round(avg2!)}` : (Math.round(avg * 10) / 10).toString()} hint={`${sorted.length} medições`} tone="success" />
           </div>

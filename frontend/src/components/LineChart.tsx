@@ -60,7 +60,7 @@ export default function LineChart({ series, unit = '', band, height = 260 }: Pro
           return (
             <g key={s.label}>
               <polyline fill="none" stroke={s.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" points={pts.map((q) => `${q.cx},${q.cy}`).join(' ')} />
-              {pts.map((q) => <circle key={q.p.x} cx={q.cx} cy={q.cy} r={hover === xs.indexOf(q.p.x) ? 6 : 3.5} fill="#fff" stroke={s.color} strokeWidth={2} />)}
+              {pts.map((q) => <circle key={q.p.x} cx={q.cx} cy={q.cy} r={hover === xs.indexOf(q.p.x) ? 6 : 3.5} style={{ fill: "var(--surface)" }} stroke={s.color} strokeWidth={2} />)}
             </g>
           )
         })}

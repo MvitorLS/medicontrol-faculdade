@@ -42,11 +42,6 @@ export default function Sidebar({ open, onClose }: Props) {
           </NavLink>
         ))}
       </nav>
-
-      <div className={styles.tip}>
-        <strong>Dica</strong>
-        <p>Ative os lembretes em Configurações para ser avisado na hora de cada dose.</p>
-      </div>
     </aside>
   )
 }

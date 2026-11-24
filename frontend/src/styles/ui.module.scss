@@ -5,7 +5,11 @@
   h1 { font-size: 28px; font-weight: 800; }
   p { color: $muted; margin-top: 4px; }
 }
-.card { background: $surface; border-radius: $radius; box-shadow: $shadow; padding: 20px; }
+.card { background: $surface; border: 1px solid $border; border-radius: $radius; padding: 20px; }
+// vários indicadores numa única faixa (em vez de um card para cada)
+.statGroup { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; background: $border; border: 1px solid $border; border-radius: $radius; overflow: hidden;
+  > * { background: $surface; padding: 16px 20px; justify-content: center; }
+}
 .cardTitle { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px;
   h2 { font-size: 17px; font-weight: 700; }
 }
@@ -43,7 +47,7 @@
 .pillWarn { background: $warning-bg; color: $warning; }
 .pillBad { background: $danger-bg; color: $danger; }
 
-.tabs { display: flex; gap: 6px; background: $surface; border-radius: 14px; padding: 5px; box-shadow: $shadow; width: fit-content; max-width: 100%; overflow-x: auto;
+.tabs { display: flex; gap: 6px; background: $surface; border-radius: 14px; padding: 5px; border: 1px solid $border; width: fit-content; max-width: 100%; overflow-x: auto;
   button { border: 0; background: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; color: $muted; white-space: nowrap;
     &.on { background: $gradient; color: #fff; }
   }
