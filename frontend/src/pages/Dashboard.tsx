@@ -42,7 +42,7 @@ export default function Dashboard() {
     <div className={ui.page}>
       <div className={ui.pageHead}>
         <div>
-          <h1>{greeting()}, {user?.name.split(' ')[0]} 👋</h1>
+          <h1>{greeting()}, {user?.name.split(' ')[0]}</h1>
           <p>{formatDate(toISODate(new Date()), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>
       </div>
@@ -106,7 +106,7 @@ export default function Dashboard() {
               </>
             ) : (
               <>
-                <strong className={styles.allDone}>{todayDoses.length ? 'Tudo em dia por hoje! 🎉' : 'Sem doses hoje'}</strong>
+                <strong className={styles.allDone}>{todayDoses.length ? 'Tudo em dia por hoje.' : 'Sem doses hoje'}</strong>
                 <span>{todayDoses.length ? 'Você registrou todas as doses.' : 'Aproveite o dia.'}</span>
               </>
             )}

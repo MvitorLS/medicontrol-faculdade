@@ -45,6 +45,7 @@ export default function Header() {
   const initials = (user?.name ?? '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()
 
   return (
+    <>
     <header className={styles.header}>
       <div className={styles.top}>
       <NavLink to="/" className={styles.brand} aria-label="MediControl">
@@ -74,14 +75,18 @@ export default function Header() {
       </div>
       </div>
 
-      <nav className={styles.nav} aria-label="Principal">
+    </header>
+
+    <nav className={styles.nav} aria-label="Principal">
+      <div className={styles.links}>
         {LINKS.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}>
             <Icon size={17} />
             <span>{label}</span>
           </NavLink>
         ))}
-      </nav>
-    </header>
+      </div>
+    </nav>
+    </>
   )
 }

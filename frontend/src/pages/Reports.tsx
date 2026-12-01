@@ -16,9 +16,8 @@ function Ring({ value }: { value: number }) {
   const c = 2 * Math.PI * r
   return (
     <svg viewBox="0 0 140 140" className={styles.ring} role="img" aria-label={`Adesão de ${value}%`}>
-      <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4338ca" /><stop offset="1" stopColor="#818cf8" /></linearGradient></defs>
       <circle cx="70" cy="70" r={r} fill="none" style={{ stroke: "var(--primary-50)" }} strokeWidth="14" />
-      <circle cx="70" cy="70" r={r} fill="none" stroke="url(#ringGrad)" strokeWidth="14" strokeLinecap="round"
+      <circle cx="70" cy="70" r={r} fill="none" style={{ stroke: "var(--accent)" }} strokeWidth="14" strokeLinecap="round"
         strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} transform="rotate(-90 70 70)" />
       <text x="70" y="68" textAnchor="middle" className={styles.ringValue}>{value}%</text>
       <text x="70" y="88" textAnchor="middle" className={styles.ringLabel}>adesão</text>

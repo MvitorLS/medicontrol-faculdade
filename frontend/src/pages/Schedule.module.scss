@@ -2,11 +2,11 @@
 
 .strip { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
 .days { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-.day { background: $surface; border: 1.5px solid transparent; border-radius: 14px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: $shadow;
+.day { background: $surface; border: 1.5px solid transparent; border-radius: 14px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
   span { font-size: 12px; color: $muted; text-transform: capitalize; }
-  strong { font-size: 18px; font-family: 'Plus Jakarta Sans', sans-serif; }
+  strong { font-size: 18px; }
   &.today { border-color: $primary-500; }
-  &.on { background: $gradient; color: #fff; span { color: rgba(255, 255, 255, 0.8); } }
+  &.on { background: $solid; color: $on-solid; span { color: inherit; opacity: 0.75; } }
 }
 .list { display: flex; flex-direction: column; gap: 10px; }
 .note { color: $muted; font-size: 12.5px; text-align: center; }

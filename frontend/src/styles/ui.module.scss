@@ -2,7 +2,7 @@
 
 .page { max-width: 1280px; margin: 0 auto; }
 .pageHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 8px 0 24px; flex-wrap: wrap;
-  h1 { font-size: 28px; font-weight: 800; }
+  h1 { font-size: 40px; font-weight: 500; letter-spacing: -0.04em; line-height: 1.1; @include mobile { font-size: 30px; } }
   p { color: $muted; margin-top: 4px; }
 }
 .card { background: $surface; border: 1px solid $border; border-radius: $radius; padding: 20px; }
@@ -18,13 +18,13 @@
 .stack { display: flex; flex-direction: column; gap: 20px; }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px;
-  padding: 11px 18px; font-weight: 600; background: $primary-50; color: $primary-700; transition: filter 0.15s, transform 0.1s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px;
+  padding: 11px 22px; font-weight: 600; background: $primary-50; color: $primary-700; transition: filter 0.15s, transform 0.1s;
   &:hover:not(:disabled) { filter: brightness(0.96); }
   &:active:not(:disabled) { transform: scale(0.98); }
   &:disabled { opacity: 0.55; cursor: not-allowed; }
 }
-.primary { background: $gradient; color: #fff; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28); }
+.primary { background: $solid; color: $on-solid; }
 .danger { background: $danger-bg; color: $danger; }
 .small { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
 .iconBtn { width: 34px; height: 34px; border-radius: 10px; border: 0; background: $primary-50; color: $primary-700; display: grid; place-items: center;
@@ -37,7 +37,7 @@
 }
 .input {
   width: 100%; border: 1.5px solid $border; border-radius: 12px; padding: 11px 14px; background: $surface; font-weight: 400; transition: border-color 0.15s;
-  &:focus { outline: 0; border-color: $primary-500; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22); }
+  &:focus { outline: 0; border-color: $primary-500; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 }
 .fieldError { color: $danger; font-size: 12.5px; font-weight: 500; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; @include mobile { grid-template-columns: 1fr; } }
@@ -47,8 +47,8 @@
 .pillWarn { background: $warning-bg; color: $warning; }
 .pillBad { background: $danger-bg; color: $danger; }
 
-.tabs { display: flex; gap: 6px; background: $surface; border-radius: 14px; padding: 5px; border: 1px solid $border; width: fit-content; max-width: 100%; overflow-x: auto;
-  button { border: 0; background: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; color: $muted; white-space: nowrap;
-    &.on { background: $gradient; color: #fff; }
+.tabs { display: flex; gap: 6px; background: $surface; border-radius: 999px; padding: 5px; border: 1px solid $border; width: fit-content; max-width: 100%; overflow-x: auto;
+  button { border: 0; background: none; padding: 8px 16px; border-radius: 999px; font-weight: 600; color: $muted; white-space: nowrap;
+    &.on { background: $solid; color: $on-solid; }
   }
 }

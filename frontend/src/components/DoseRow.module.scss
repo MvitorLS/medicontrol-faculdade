@@ -5,7 +5,7 @@
   &.overdue .time { color: $warning; }
   &.taken { opacity: 0.6; }
 }
-.time { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: $primary-700; min-width: 66px; font-variant-numeric: tabular-nums; }
+.time { display: inline-flex; align-items: center; gap: 5px; font-family: $mono; font-weight: 500; color: $primary-700; min-width: 66px; font-variant-numeric: tabular-nums; }
 .info { flex: 1; min-width: 0; display: flex; flex-direction: column;
   strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   span { color: $muted; font-size: 12.5px; }
@@ -13,8 +13,8 @@
 .actions { display: flex; align-items: center; gap: 8px; }
 .late { font-size: 12px; font-weight: 700; color: $warning; margin-right: 4px; }
 .btn { width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; transition: transform 0.1s; &:hover { transform: scale(1.08); } }
-.ok { background: $success-bg; color: $success; &:hover { background: #16a34a; color: #fff; } }
-.no { background: $danger-bg; color: $danger; &:hover { background: #dc2626; color: #fff; } }
+.ok { background: $success-bg; color: $success; &:hover { background: $success; color: $surface; } }
+.no { background: $danger-bg; color: $danger; &:hover { background: $danger; color: $surface; } }
 .undo { width: 30px; height: 30px; background: $primary-50; color: $primary-700; }
 .later { background: $warning-bg; color: $warning; }
 .chip { border: 0; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; background: $warning-bg; color: $warning; white-space: nowrap; }

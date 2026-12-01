@@ -9,13 +9,13 @@
 }
 .medInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; span { color: $muted; font-size: 12.5px; } }
 .reminder {
-  background: $gradient; color: #fff; border-radius: $radius; padding: 22px; display: flex; flex-direction: column; gap: 6px;
-  strong { font-size: 19px; font-family: 'Plus Jakarta Sans', sans-serif; }
-  span { opacity: 0.85; }
-  button { margin-top: 12px; border: 0; background: #fff; color: #4338ca; font-weight: 700; padding: 11px; border-radius: 12px; }
+  background: var(--contrast-bg); color: var(--contrast-ink); border: 1px solid $border; border-radius: $radius; padding: 24px; display: flex; flex-direction: column; gap: 6px;
+  strong { font-size: 19px; font-weight: 600; }
+  span { color: var(--contrast-muted); }
+  button { margin-top: 14px; border: 0; background: var(--contrast-accent); color: #141518; font-weight: 700; padding: 12px; border-radius: 999px; }
 }
-.reminderTag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; background: rgba(255, 255, 255, 0.18); width: fit-content; padding: 4px 10px; border-radius: 999px; opacity: 1 !important; }
-.reminderTime { font-size: 44px; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.reminderTag { display: inline-flex; align-items: center; gap: 6px; font-family: $mono; font-size: 12px; width: fit-content; }
+.reminderTime { font-size: 56px; font-weight: 500; letter-spacing: -0.04em; color: var(--contrast-accent); line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .allDone { margin-top: 8px; }
 .muted { color: $muted; }
 .alerts, .history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px;

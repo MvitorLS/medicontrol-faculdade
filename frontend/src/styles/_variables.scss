@@ -20,10 +20,13 @@ $warning-border: var(--warning-border);
 $danger: var(--danger);
 $danger-bg: var(--danger-bg);
 
-$radius: 12px;
+$radius: 16px;
 $radius-sm: 10px;
 $shadow: var(--shadow);
-$gradient: linear-gradient(135deg, var(--grad-from), var(--grad-to));
+$solid: var(--solid);
+$on-solid: var(--on-solid);
+$accent: var(--accent);
+$mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
 
 $bp-tablet: 1100px;
 $bp-mobile: 760px;

@@ -6,5 +6,5 @@
 .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .switch { width: 50px; height: 28px; border-radius: 14px; border: 0; background: $border; padding: 3px; flex-shrink: 0; transition: background 0.2s;
   span { display: block; width: 22px; height: 22px; background: #fff; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
-  &.on { background: $primary-600; span { transform: translateX(22px); } }
+  &.on { background: $accent; span { transform: translateX(22px); } }
 }
