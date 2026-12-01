@@ -13,6 +13,8 @@ export async function syncDatabase(): Promise<void> {
     ['medicamentos', 'initialQuantity', { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 }],
     ['medicamentos', 'minStock', { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 }],
     ['doses', 'snoozedUntil', { type: DataTypes.STRING(5), allowNull: true }],
+    ['medicamentos', 'scheduleSince', { type: DataTypes.DATEONLY, allowNull: true }],
+    ['doses', 'unitsDeducted', { type: DataTypes.INTEGER, allowNull: true }],
   ];
 
   for (const [table, column, definition] of additions) {

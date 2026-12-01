@@ -9,7 +9,7 @@ import { ErrorState, Loading } from '../components/States'
 import { ICON } from '../components/icons'
 import { useData } from '../context/DataContext'
 import { clock, toISODate } from '../utils/date'
-import { nextTime } from '../utils/doses'
+import { isEnded, nextTime } from '../utils/doses'
 import { TYPE_LABELS } from '../utils/labels'
 import type { MedicationInput, MedicationType } from '../types'
 
@@ -193,7 +193,7 @@ export default function MedicationEdit() {
           <aside className={styles.summary} aria-label="Resumo">
             <h2>Resumo</h2>
             <dl>
-              <div><dt>Status</dt><dd>{!editing.active ? 'Encerrado' : editing.lowStock ? 'Estoque baixo' : 'Em uso'}</dd></div>
+              <div><dt>Status</dt><dd>{isEnded(editing) ? 'Encerrado' : editing.lowStock ? 'Estoque baixo' : 'Em uso'}</dd></div>
               <div><dt>Próximo horário</dt><dd>{nextTime(editing, todayDoses, clock().today) ?? '—'}</dd></div>
               <div><dt>Estoque</dt><dd><StockMeter med={editing} /></dd></div>
               <div><dt>Duração do estoque</dt><dd>{editing.daysLeft !== null ? `${editing.daysLeft} dia${editing.daysLeft === 1 ? '' : 's'}` : '—'}</dd></div>

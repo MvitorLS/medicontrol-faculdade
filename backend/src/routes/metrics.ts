@@ -30,7 +30,7 @@ metricsRouter.get('/', async (req, res) => {
     if (!METRIC_TYPES.includes(type)) throw new HttpError(400, 'Tipo de metrica invalido.');
     where.type = type;
   }
-  const limit = Math.min(Number(req.query.limit) || 100, 500);
+  const limit = Math.min(Math.max(1, Math.trunc(Number(req.query.limit)) || 100), 500);
   const rows = await Metric.findAll({ where, order: [['measuredAt', 'DESC']], limit });
   res.json(rows.map(view));
 });
@@ -51,6 +51,7 @@ metricsRouter.post('/', async (req, res) => {
     if (!Number.isFinite(value2) || value2 < 30 || value2 > 160) {
       throw new HttpError(400, 'Pressao diastolica deve estar entre 30 e 160.');
     }
+    if (value2 >= value) throw new HttpError(400, 'A sistolica deve ser maior que a diastolica.');
   }
 
   const measuredAt = req.body?.measuredAt ? new Date(String(req.body.measuredAt)) : new Date();

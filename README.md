@@ -1,5 +1,7 @@
 # MediControl
 
+![versão](https://img.shields.io/badge/vers%C3%A3o-2.1.0-3730a3) ![React](https://img.shields.io/badge/React-19-149eca) ![Express](https://img.shields.io/badge/Express-5-222) ![SQLite](https://img.shields.io/badge/SQLite-Sequelize-044a64)
+
 Controle de medicamentos e métricas de saúde (pressão, glicemia, frequência cardíaca e peso), com leitura automática de receitas (PDF ou foto) por OCR.
 
 > Projeto acadêmico. Ferramenta de organização pessoal: **não substitui orientação médica**.
@@ -43,12 +45,22 @@ Conta de demonstração: `demo@medicontrol.com` / `demo1234`
 
 Testes do back-end: `cd backend && npm test`
 
+## Segurança e consistência
+
+- Senhas com bcrypt (máximo de 72 bytes) e sessão por JWT.
+- Login bloqueado por 15 minutos após 10 senhas erradas (mesmo IP e e-mail).
+- CORS desativado por padrão; defina `CORS_ORIGIN` apenas se front e API ficarem em origens diferentes.
+- Operações de estoque em fila e transação; desfazer devolve só o que foi descontado.
+- Mudar os horários de um medicamento preserva o histórico anterior.
+
 ## Docker
 
 ```bash
 JWT_SECRET=um-segredo-forte docker compose up -d --build
 # http://localhost:8080
 ```
+
+`JWT_SECRET` é obrigatório: o compose não sobe sem ele (variável de ambiente ou arquivo `.env`).
 
 O banco fica no volume `medicontrol-data`. Para criar o usuário demo no container:
 `docker compose exec backend node dist/seed.js`

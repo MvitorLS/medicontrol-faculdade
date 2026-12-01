@@ -10,7 +10,13 @@ import { scheduleRouter } from './routes/schedule';
 export const app = express();
 
 app.disable('x-powered-by');
-app.use(cors());
+app.set('trust proxy', 1); // atrás do nginx, req.ip é o IP do visitante
+// Front e API usam a mesma origem (proxy do Vite ou nginx). Defina CORS_ORIGIN só se separar os dois.
+app.use(cors({ origin: process.env.CORS_ORIGIN || false }));
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', (_req, res) => {

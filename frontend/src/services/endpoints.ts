@@ -14,7 +14,7 @@ export const authApi = {
 export const medicationApi = {
   list: () => api.get<Medication[]>('/medications'),
   create: (data: MedicationInput) => api.post<Medication>('/medications', data),
-  update: (id: number, data: MedicationInput) => api.put<Medication>(`/medications/${id}`, data),
+  update: (id: number, data: MedicationInput) => api.put<Medication>(`/medications/${id}`, { ...data, today: clock().today }),
   remove: (id: number) => api.delete(`/medications/${id}`),
   restock: (id: number, amount: number) => api.post<Medication>(`/medications/${id}/restock`, { amount }),
 }
@@ -22,7 +22,7 @@ export const medicationApi = {
 export const scheduleApi = {
   day: (date: string) => api.get<Dose[]>('/schedule', { date, ...clock() }),
   mark: (d: Pick<Dose, 'medicationId' | 'date' | 'time'>, status: DoseStatus, snoozedUntil?: string) =>
-    api.post<{ medication: Medication }>('/doses', { medicationId: d.medicationId, date: d.date, time: d.time, status, snoozedUntil }),
+    api.post<{ medication: Medication }>('/doses', { medicationId: d.medicationId, date: d.date, time: d.time, status, snoozedUntil, today: clock().today }),
   history: (days: number) => api.get<Dose[]>('/history', { days, ...clock() }),
   adherence: (days: number) => api.get<AdherenceReport>('/reports/adherence', { days, ...clock() }),
 }

@@ -1,6 +1,6 @@
 {
   "name": "medicontrol-backend",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "API do MediControl - controle de medicamentos e metricas de saude",
   "main": "dist/server.js",
   "scripts": {
@@ -9,7 +9,7 @@
     "start": "node dist/server.js",
     "seed": "tsx src/seed.ts",
     "seed:prod": "node dist/seed.js",
-    "test": "tsx --test src/**/*.test.ts"
+    "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@tesseract.js-data/por": "^1.0.0",

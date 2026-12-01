@@ -12,7 +12,7 @@ import { useAuth } from '../context/AuthContext'
 import { useData } from '../context/DataContext'
 import { useAlerts } from '../hooks/useAlerts'
 import { clock, formatDate, greeting } from '../utils/date'
-import { nextTime } from '../utils/doses'
+import { isEnded, nextTime } from '../utils/doses'
 import type { Period } from '../types'
 
 const PERIODS: { key: Period; label: string }[] = [
@@ -28,7 +28,7 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const today = clock().today
 
-  const active = useMemo(() => medications.filter((m) => m.active), [medications])
+  const active = useMemo(() => medications.filter((m) => !isEnded(m)), [medications])
   const registered = todayDoses.filter((d) => d.status === 'taken' || d.status === 'skipped').length
   const stockAlerts = alerts.filter((a) => a.kind === 'stock').length
 

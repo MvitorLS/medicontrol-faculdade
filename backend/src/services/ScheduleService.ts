@@ -1,4 +1,4 @@
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import { DoseLog, Medication } from '../models';
 
 export type DoseView = 'pending' | 'taken' | 'skipped' | 'missed' | 'snoozed';
@@ -53,6 +53,15 @@ export class ScheduleService {
     return med.active && med.startDate <= date && (!med.endDate || date <= med.endDate);
   }
 
+  /** Há dose prevista nesse dia e horário pelos horários atuais? */
+  static hasSlot(med: Medication, date: string, time: string): boolean {
+    return (
+      ScheduleService.isActiveOn(med, date) &&
+      (!med.scheduleSince || date >= med.scheduleSince) &&
+      med.times.includes(time)
+    );
+  }
+
   async range(userId: number, from: string, to: string, clock: Clock): Promise<ScheduledDose[]> {
     const [meds, logs] = await Promise.all([
       Medication.findAll({ where: { userId, active: true } }),
@@ -63,34 +72,71 @@ export class ScheduleService {
     for (const log of logs) logByKey.set(`${log.medicationId}|${log.date}|${log.time}`, log);
 
     const doses: ScheduledDose[] = [];
+    const add = (med: Medication, date: string, time: string, log?: DoseLog) => {
+      let status: DoseView;
+      if (log && log.status === 'snoozed') status = date < clock.today ? 'missed' : 'snoozed';
+      else if (log) status = log.status;
+      else status = date < clock.today ? 'missed' : 'pending';
+      const dueAt = status === 'snoozed' ? (log?.snoozedUntil ?? time) : time;
+      doses.push({
+        medicationId: med.id,
+        name: med.name,
+        dosage: med.dosage,
+        type: med.type,
+        date,
+        time,
+        period: periodOf(time),
+        status,
+        units: med.unitsPerDose,
+        snoozedUntil: status === 'snoozed' ? (log?.snoozedUntil ?? null) : null,
+        overdue: (status === 'pending' || status === 'snoozed') && date === clock.today && dueAt < clock.now,
+        takenAt: log?.takenAt ? log.takenAt.toISOString() : null,
+      });
+    };
+
     for (const date of eachDay(from, to)) {
       for (const med of meds) {
-        if (!ScheduleService.isActiveOn(med, date)) continue;
         for (const time of med.times) {
-          const log = logByKey.get(`${med.id}|${date}|${time}`);
-          let status: DoseView;
-          if (log && log.status === 'snoozed') status = date < clock.today ? 'missed' : 'snoozed';
-          else if (log) status = log.status;
-          else status = date < clock.today ? 'missed' : 'pending';
-          const dueAt = status === 'snoozed' ? (log?.snoozedUntil ?? time) : time;
-          doses.push({
-            medicationId: med.id,
-            name: med.name,
-            dosage: med.dosage,
-            type: med.type,
-            date,
-            time,
-            period: periodOf(time),
-            status,
-            units: med.unitsPerDose,
-            snoozedUntil: status === 'snoozed' ? (log?.snoozedUntil ?? null) : null,
-            overdue: (status === 'pending' || status === 'snoozed') && date === clock.today && dueAt < clock.now,
-            takenAt: log?.takenAt ? log.takenAt.toISOString() : null,
-          });
+          if (!ScheduleService.hasSlot(med, date, time)) continue;
+          const key = `${med.id}|${date}|${time}`;
+          add(med, date, time, logByKey.get(key));
+          logByKey.delete(key);
         }
       }
     }
+
+    // registros de horários antigos continuam no histórico
+    const medById = new Map(meds.map((med) => [med.id, med]));
+    for (const log of logByKey.values()) {
+      const med = medById.get(log.medicationId);
+      if (med) add(med, log.date, log.time, log);
+    }
     return doses.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  }
+
+  /**
+   * Antes de trocar os horários, grava como esquecidas as doses passadas (até 90 dias)
+   * que ficaram sem registro, para a mudança não reescrever o histórico.
+   */
+  async freezePast(med: Medication, today: string, transaction: Transaction): Promise<void> {
+    const oldest = addDays(today, -90);
+    const from = med.startDate > oldest ? med.startDate : oldest;
+    const logs = await DoseLog.findAll({ where: { medicationId: med.id }, transaction });
+    const registered = new Set(logs.map((log) => `${log.date}|${log.time}`));
+    const missed = eachDay(from, addDays(today, -1)).flatMap((date) =>
+      med.times
+        .filter((time) => ScheduleService.hasSlot(med, date, time) && !registered.has(`${date}|${time}`))
+        .map((time) => ({
+          userId: med.userId,
+          medicationId: med.id,
+          date,
+          time,
+          status: 'missed' as const,
+          takenAt: null,
+          snoozedUntil: null,
+        })),
+    );
+    await DoseLog.bulkCreate(missed, { transaction });
   }
 
   day(userId: number, date: string, clock: Clock) {

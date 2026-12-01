@@ -54,11 +54,14 @@ export function useReminders(doses: Dose[]) {
       const today = toISODate(now)
       const hhmm = toHHMM(now)
       for (const d of dosesRef.current) {
-        const key = `${d.date}|${d.medicationId}|${d.time}`
-        if (d.status !== 'pending' || d.date !== today || d.time > hhmm || minutesBetween(d.time, hhmm) > 15 || notified.current.has(key)) continue
+        // dose adiada avisa no novo horário
+        const due = d.status === 'snoozed' && d.snoozedUntil ? d.snoozedUntil : d.time
+        const key = `${d.date}|${d.medicationId}|${d.time}|${due}`
+        const open = d.status === 'pending' || d.status === 'snoozed'
+        if (!open || d.date !== today || due > hhmm || minutesBetween(due, hhmm) > 15 || notified.current.has(key)) continue
         notified.current.add(key)
         new Notification(`Hora de tomar ${d.name}`, {
-          body: `${d.dosage} · ${d.time}`,
+          body: `${d.dosage} · ${due}`,
           tag: key,
         })
       }

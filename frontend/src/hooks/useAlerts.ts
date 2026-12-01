@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useData } from '../context/DataContext'
-import { ENDING_SOON_DAYS, daysToEnd } from '../utils/doses'
+import { ENDING_SOON_DAYS, daysToEnd, isEnded } from '../utils/doses'
 import { clock } from '../utils/date'
 
 export interface Alert {
@@ -24,7 +24,7 @@ export function useAlerts(): Alert[] {
         title: `${d.name} ${d.snoozedUntil ? `(adiada para ${d.snoozedUntil})` : d.time}`, detail: 'Dose pendente',
       })
     }
-    for (const m of medications.filter((x) => x.active && x.lowStock)) {
+    for (const m of medications.filter((x) => !isEnded(x, today) && x.lowStock)) {
       list.push({
         id: `stock-${m.id}`, kind: 'stock', tone: 'bad', to: '/estoque',
         title: m.name, detail: `Estoque baixo: ${m.quantity} un. (mínimo ${m.minStock})`,

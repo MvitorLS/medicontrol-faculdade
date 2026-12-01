@@ -1,8 +1,13 @@
-import { addDays, toHHMM } from './date'
+import { addDays, clock, toHHMM } from './date'
 import type { Dose, Medication } from '../types'
 
 export function isActiveOn(m: Medication, date: string): boolean {
   return m.active && m.startDate <= date && (!m.endDate || date <= m.endDate)
+}
+
+/** Tratamento encerrado: desativado ou com a data final no passado. */
+export function isEnded(m: Medication, today = clock().today): boolean {
+  return !m.active || (!!m.endDate && m.endDate < today)
 }
 
 /** Quantas doses o medicamento tem no dia (para o calendario). */
@@ -36,7 +41,8 @@ export function daysToEnd(med: Medication, today: string): number | null {
 export const ENDING_SOON_DAYS = 7
 
 export function addMinutes(hhmm: string, minutes: number): string {
-  const total = (Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5)) + minutes) % 1440
+  // não passa de 23:59: a dose adiada continua no mesmo dia
+  const total = Math.min(Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5)) + minutes, 1439)
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
 

@@ -21,7 +21,7 @@ export type MedicationType = (typeof MEDICATION_TYPES)[number];
 export const METRIC_TYPES = ['pressao', 'glicemia', 'frequencia', 'peso'] as const;
 export type MetricType = (typeof METRIC_TYPES)[number];
 
-export type DoseStatus = 'taken' | 'skipped' | 'snoozed';
+export type DoseStatus = 'taken' | 'skipped' | 'snoozed' | 'missed';
 
 export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
   declare id: CreationOptional<number>;
@@ -47,6 +47,7 @@ export class Medication extends Model<
   declare startDate: string; // YYYY-MM-DD
   declare endDate: string | null;
   declare notes: string | null;
+  declare scheduleSince: CreationOptional<string | null>; // os horários atuais valem a partir desta data
   declare active: CreationOptional<boolean>;
 }
 
@@ -59,6 +60,7 @@ export class DoseLog extends Model<InferAttributes<DoseLog>, InferCreationAttrib
   declare status: DoseStatus;
   declare takenAt: Date | null;
   declare snoozedUntil: string | null; // HH:MM, quando adiada
+  declare unitsDeducted: CreationOptional<number | null>; // quanto saiu do estoque ao tomar
 }
 
 export class Metric extends Model<InferAttributes<Metric>, InferCreationAttributes<Metric>> {
@@ -96,6 +98,7 @@ Medication.init(
     startDate: { type: DataTypes.DATEONLY, allowNull: false },
     endDate: { type: DataTypes.DATEONLY, allowNull: true },
     notes: { type: DataTypes.TEXT, allowNull: true },
+    scheduleSince: { type: DataTypes.DATEONLY, allowNull: true },
     active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
   },
   { sequelize, tableName: 'medicamentos' },
@@ -111,6 +114,7 @@ DoseLog.init(
     status: { type: DataTypes.STRING(10), allowNull: false },
     takenAt: { type: DataTypes.DATE, allowNull: true },
     snoozedUntil: { type: DataTypes.STRING(5), allowNull: true },
+    unitsDeducted: { type: DataTypes.INTEGER, allowNull: true },
   },
   {
     sequelize,

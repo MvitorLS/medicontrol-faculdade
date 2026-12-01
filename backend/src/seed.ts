@@ -23,7 +23,7 @@ async function seed() {
     passwordHash: await bcrypt.hash('demo1234', 10),
   });
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso local
   const meds = await Medication.bulkCreate([
     { userId: user.id, name: 'Losartana', initialQuantity: 30, minStock: 5, type: 'comprimido', dosage: '50mg', quantity: 24, unitsPerDose: 1, times: ['08:00'], startDate: addDays(today, -60), endDate: null, notes: 'Tomar com agua, de preferencia pela manha.' },
     { userId: user.id, name: 'Metformina', initialQuantity: 60, minStock: 6, type: 'comprimido', dosage: '850mg', quantity: 5, unitsPerDose: 1, times: ['08:00', '20:00'], startDate: addDays(today, -60), endDate: null, notes: 'Tomar apos as refeicoes.' },

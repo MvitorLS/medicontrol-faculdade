@@ -1,11 +1,16 @@
 import { Router } from 'express';
-import { HttpError, TIME_RE, requireDate } from '../errors';
+import { sequelize } from '../config/database';
+import { HttpError, TIME_RE, clientToday, requireDate } from '../errors';
 import { authRequired } from '../middleware/auth';
 import { DoseLog, MEDICATION_TYPES, Medication, MedicationType } from '../models';
+import { ScheduleService } from '../services/ScheduleService';
 import { DEFAULT_MIN_STOCK_DAYS, StockService } from '../services/StockService';
+import { withStockLock } from '../services/stockLock';
 
 export const medicationsRouter = Router();
 medicationsRouter.use(authRequired);
+
+const schedule = new ScheduleService();
 
 function parseBody(body: Record<string, unknown>) {
   const name = String(body.name ?? '').trim();
@@ -79,26 +84,40 @@ medicationsRouter.post('/', async (req, res) => {
 });
 
 medicationsRouter.put('/:id', async (req, res) => {
-  const med = await findOwned(req.userId, req.params.id);
-  await med.update(parseBody(req.body ?? {}));
+  const data = parseBody(req.body ?? {});
+  const today = clientToday(req.body?.today);
+  const med = await withStockLock(async () => {
+    const current = await findOwned(req.userId, req.params.id);
+    const timesChanged = current.times.join() !== data.times.join();
+    await sequelize.transaction(async (transaction) => {
+      if (timesChanged) await schedule.freezePast(current, today, transaction);
+      await current.update(timesChanged ? { ...data, scheduleSince: today } : data, { transaction });
+    });
+    return current;
+  });
   res.json(StockService.describe(med));
 });
 
 medicationsRouter.delete('/:id', async (req, res) => {
-  const med = await findOwned(req.userId, req.params.id);
-  await DoseLog.destroy({ where: { medicationId: med.id } });
-  await med.destroy();
+  await withStockLock(async () => {
+    const med = await findOwned(req.userId, req.params.id);
+    await sequelize.transaction(async (transaction) => {
+      await DoseLog.destroy({ where: { medicationId: med.id }, transaction });
+      await med.destroy({ transaction });
+    });
+  });
   res.status(204).end();
 });
 
 // Repor estoque (soma unidades)
 medicationsRouter.post('/:id/restock', async (req, res) => {
-  const med = await findOwned(req.userId, req.params.id);
   const amount = Number(req.body?.amount);
   if (!Number.isInteger(amount) || amount < 1 || amount > 10000) {
     throw new HttpError(400, 'Informe uma quantidade valida para repor.');
   }
-  await med.update({ quantity: med.quantity + amount });
+  const med = await withStockLock(async () => {
+    const current = await findOwned(req.userId, req.params.id);
+    return current.update({ quantity: current.quantity + amount });
+  });
   res.json(StockService.describe(med));
 });
-

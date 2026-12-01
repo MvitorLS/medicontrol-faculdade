@@ -9,7 +9,7 @@ import { Empty, ErrorState, Loading } from '../components/States'
 import { ICON } from '../components/icons'
 import { useData } from '../context/DataContext'
 import { clock } from '../utils/date'
-import { nextTime } from '../utils/doses'
+import { isEnded, nextTime } from '../utils/doses'
 import { TYPE_LABELS } from '../utils/labels'
 import type { Medication } from '../types'
 
@@ -32,9 +32,9 @@ export default function Medications() {
 
   const list = useMemo(() => medications.filter((m) => {
     if (q && !m.name.toLowerCase().includes(q)) return false
-    if (filter === 'ativos') return m.active
-    if (filter === 'baixo') return m.active && m.lowStock
-    if (filter === 'encerrados') return !m.active
+    if (filter === 'ativos') return !isEnded(m)
+    if (filter === 'baixo') return !isEnded(m) && m.lowStock
+    if (filter === 'encerrados') return isEnded(m)
     return true
   }), [medications, q, filter])
 
@@ -80,7 +80,7 @@ export default function Medications() {
                     <td data-label="Estoque"><StockMeter med={m} /></td>
                     <td data-label="Próximo horário" className={ui.num}>{nextTime(m, todayDoses, today) ?? '—'}</td>
                     <td data-label="Status">
-                      {!m.active ? <span className={ui.pill}>Encerrado</span> : m.lowStock ? <span className={`${ui.pill} ${ui.pillWarn}`}>Estoque baixo</span> : <span className={`${ui.pill} ${ui.pillOk}`}>Em uso</span>}
+                      {isEnded(m, today) ? <span className={ui.pill}>Encerrado</span> : m.lowStock ? <span className={`${ui.pill} ${ui.pillWarn}`}>Estoque baixo</span> : <span className={`${ui.pill} ${ui.pillOk}`}>Em uso</span>}
                     </td>
                     <td className={styles.actions} onClick={(e) => e.stopPropagation()}>
                       <Link to={`/medicamentos/${m.id}`} className={ui.iconBtn} aria-label={`Editar ${m.name}`}><Pencil {...ICON} /></Link>

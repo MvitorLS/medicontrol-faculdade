@@ -1,11 +1,12 @@
 import { Request, Router } from 'express';
-import { HttpError, TIME_RE, requireDate } from '../errors';
+import { HttpError, TIME_RE, clientToday, requireDate } from '../errors';
 import { authRequired } from '../middleware/auth';
 import { DoseLog, DoseStatus, Medication } from '../models';
 import { sequelize } from '../config/database';
 import { Clock, ScheduleService, addDays } from '../services/ScheduleService';
 import { StatsService } from '../services/StatsService';
 import { StockService } from '../services/StockService';
+import { withStockLock } from '../services/stockLock';
 
 export const scheduleRouter = Router();
 scheduleRouter.use(authRequired);
@@ -48,50 +49,54 @@ scheduleRouter.post('/doses', async (req, res) => {
   if (rawStatus === 'snoozed' && !TIME_RE.test(snoozedUntil ?? '')) {
     throw new HttpError(400, 'Informe o novo horario da dose adiada (HH:MM).');
   }
-  const status = rawStatus as DoseStatus | 'pending';
-
-  const med = await Medication.findOne({ where: { id: Number(medicationId), userId: req.userId } });
-  if (!med) throw new HttpError(404, 'Medicamento nao encontrado.');
-  if (!med.times.includes(String(time)) || !ScheduleService.isActiveOn(med, date)) {
-    throw new HttpError(400, 'Essa dose nao existe na agenda desse dia.');
+  const status = rawStatus as Exclude<DoseStatus, 'missed'> | 'pending';
+  if (date > clientToday(req.body?.today)) {
+    throw new HttpError(400, 'Doses futuras só podem ser registradas no próprio dia.');
   }
 
-  await sequelize.transaction(async (transaction) => {
-    const existing = await DoseLog.findOne({
-      where: { medicationId: med.id, date, time },
-      transaction,
+  const med = await withStockLock(async () => {
+    const med = await Medication.findOne({ where: { id: Number(medicationId), userId: req.userId } });
+    if (!med) throw new HttpError(404, 'Medicamento nao encontrado.');
+
+    await sequelize.transaction(async (transaction) => {
+      const existing = await DoseLog.findOne({
+        where: { medicationId: med.id, date, time: String(time) },
+        transaction,
+      });
+      if (!existing && !ScheduleService.hasSlot(med, date, String(time))) {
+        throw new HttpError(400, 'Essa dose nao existe na agenda desse dia.');
+      }
+      const wasTaken = existing?.status === 'taken';
+      const willBeTaken = status === 'taken';
+
+      // o estoque acompanha as doses tomadas e devolve exatamente o que saiu
+      let quantity = med.quantity;
+      let unitsDeducted: number | null = null;
+      if (willBeTaken) {
+        unitsDeducted = wasTaken ? (existing?.unitsDeducted ?? null) : Math.min(quantity, med.unitsPerDose);
+        if (!wasTaken) quantity -= unitsDeducted as number;
+      } else if (wasTaken) {
+        quantity += existing?.unitsDeducted ?? med.unitsPerDose;
+      }
+
+      const values = {
+        takenAt: willBeTaken ? ((wasTaken ? existing?.takenAt : null) ?? new Date()) : null,
+        snoozedUntil,
+        unitsDeducted,
+      };
+      if (status === 'pending') {
+        await existing?.destroy({ transaction });
+      } else if (existing) {
+        await existing.update({ status, ...values }, { transaction });
+      } else {
+        await DoseLog.create(
+          { userId: req.userId, medicationId: med.id, date, time: String(time), status, ...values },
+          { transaction },
+        );
+      }
+      if (quantity !== med.quantity) await med.update({ quantity }, { transaction });
     });
-    const wasTaken = existing?.status === 'taken';
-    const willBeTaken = status === 'taken';
-
-    if (status === 'pending') {
-      await existing?.destroy({ transaction });
-    } else if (existing) {
-      await existing.update(
-        { status, takenAt: willBeTaken ? new Date() : null, snoozedUntil },
-        { transaction },
-      );
-    } else {
-      await DoseLog.create(
-        {
-          userId: req.userId,
-          medicationId: med.id,
-          date,
-          time,
-          status,
-          takenAt: willBeTaken ? new Date() : null,
-          snoozedUntil,
-        },
-        { transaction },
-      );
-    }
-
-    // o estoque acompanha as doses tomadas
-    if (willBeTaken && !wasTaken) {
-      await med.update({ quantity: Math.max(0, med.quantity - med.unitsPerDose) }, { transaction });
-    } else if (!willBeTaken && wasTaken) {
-      await med.update({ quantity: med.quantity + med.unitsPerDose }, { transaction });
-    }
+    return med;
   });
 
   res.json({ medication: StockService.describe(med) });

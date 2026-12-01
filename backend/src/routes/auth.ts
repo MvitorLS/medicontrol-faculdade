@@ -1,7 +1,9 @@
 import bcrypt from 'bcryptjs';
 import { Router } from 'express';
+import { UniqueConstraintError } from 'sequelize';
 import { HttpError } from '../errors';
 import { authRequired, signToken } from '../middleware/auth';
+import { loginLimiter } from '../middleware/loginLimiter';
 import { User } from '../models';
 
 export const authRouter = Router();
@@ -18,15 +20,19 @@ authRouter.post('/register', async (req, res) => {
   if (name.length < 2) throw new HttpError(400, 'Informe seu nome.');
   if (!EMAIL_RE.test(email)) throw new HttpError(400, 'E-mail invalido.');
   if (password.length < 6) throw new HttpError(400, 'A senha precisa ter ao menos 6 caracteres.');
-  if (await User.findOne({ where: { email } })) {
-    throw new HttpError(409, 'Ja existe uma conta com esse e-mail.');
-  }
+  if (bcrypt.truncates(password)) throw new HttpError(400, 'A senha pode ter no máximo 72 bytes.');
+  const duplicated = new HttpError(409, 'Ja existe uma conta com esse e-mail.');
+  if (await User.findOne({ where: { email } })) throw duplicated;
 
-  const user = await User.create({ name, email, passwordHash: await bcrypt.hash(password, 10) });
+  const passwordHash = await bcrypt.hash(password, 10);
+  const user = await User.create({ name, email, passwordHash }).catch((err: unknown) => {
+    // dois cadastros simultâneos: a restrição UNIQUE do banco barra o segundo
+    throw err instanceof UniqueConstraintError ? duplicated : err;
+  });
   res.status(201).json({ token: signToken(user.id), user: publicUser(user) });
 });
 
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', loginLimiter, async (req, res) => {
   const email = String(req.body?.email ?? '').trim().toLowerCase();
   const password = String(req.body?.password ?? '');
   const user = await User.findOne({ where: { email } });
