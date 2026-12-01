@@ -1,10 +1,14 @@
 @use '../styles/variables' as *;
 
-.header { position: sticky; top: 0; z-index: 30; background: $surface; border-bottom: 1px solid $border; }
+// cabeçalho grafite nos dois temas: redefine as variáveis só aqui dentro
+.header {
+  --surface: #18181b; --bg: #27272a; --text: #fafafa; --muted: #a1a1aa; --border: #333338;
+  position: sticky; top: 0; z-index: 30; background: $surface; color: $text; border-bottom: 1px solid $border;
+}
 .top { display: flex; align-items: center; gap: 16px; padding: 12px 32px; max-width: 1280px; margin: 0 auto; @include mobile { padding: 10px 16px; gap: 10px; } }
 .brand {
   display: flex; align-items: center; gap: 10px; flex-shrink: 0;
-  font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 20px; color: $primary-700;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 20px; color: $text;
 }
 .logo { width: 36px; height: 36px; border-radius: 10px; background: $gradient; display: grid; place-items: center; }
 .brandName { @include mobile { display: none; } }
@@ -18,8 +22,8 @@
 .actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .icon {
   position: relative; width: 40px; height: 40px; border-radius: 12px; background: none;
-  border: 1px solid $border; color: $primary-700; display: grid; place-items: center;
-  &:hover { background: $primary-50; }
+  border: 1px solid $border; color: $text; display: grid; place-items: center;
+  &:hover { background: $bg; }
   @include mobile { &:nth-of-type(3) { display: none; } }
 }
 .badge {
@@ -38,6 +42,6 @@
 .link {
   display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; white-space: nowrap;
   color: $muted; font-weight: 500; font-size: 14.5px; transition: background 0.15s, color 0.15s;
-  &:hover { background: $primary-50; color: $primary-700; }
+  &:hover { background: $bg; color: $text; }
 }
-.active, .active:hover { background: $primary-100; color: $primary-700; font-weight: 600; }
+.active, .active:hover { background: $gradient; color: #fff; font-weight: 600; }

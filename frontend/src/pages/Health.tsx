@@ -40,11 +40,11 @@ export default function Health() {
     const point = (m: Metric, y: number) => ({ x: m.measuredAt, y })
     if (type === 'pressao') {
       return [
-        { label: 'Sistólica', color: '#0d9488', points: sorted.map((m) => point(m, m.value)) },
+        { label: 'Sistólica', color: '#6366f1', points: sorted.map((m) => point(m, m.value)) },
         { label: 'Diastólica', color: '#f97316', points: sorted.filter((m) => m.value2 !== null).map((m) => point(m, m.value2!)) },
       ]
     }
-    return [{ label: meta.label, color: '#0d9488', points: sorted.map((m) => point(m, m.value)) }]
+    return [{ label: meta.label, color: '#6366f1', points: sorted.map((m) => point(m, m.value)) }]
   }, [sorted, type, meta.label])
 
   const last = sorted.at(-1)

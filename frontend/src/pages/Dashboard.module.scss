@@ -12,7 +12,7 @@
   background: $gradient; color: #fff; border-radius: $radius; padding: 22px; display: flex; flex-direction: column; gap: 6px;
   strong { font-size: 19px; font-family: 'Plus Jakarta Sans', sans-serif; }
   span { opacity: 0.85; }
-  button { margin-top: 12px; border: 0; background: #fff; color: #0f766e; font-weight: 700; padding: 11px; border-radius: 12px; }
+  button { margin-top: 12px; border: 0; background: #fff; color: #4338ca; font-weight: 700; padding: 11px; border-radius: 12px; }
 }
 .reminderTag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; background: rgba(255, 255, 255, 0.18); width: fit-content; padding: 4px 10px; border-radius: 999px; opacity: 1 !important; }
 .reminderTime { font-size: 44px; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }

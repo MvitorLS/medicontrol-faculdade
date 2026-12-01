@@ -4,9 +4,9 @@
 .svg { width: 100%; height: auto; display: block; }
 .grid { stroke: $border; stroke-width: 1; }
 .axis { fill: $muted; font-size: 11px; }
-.band { fill: rgba(22, 163, 74, 0.08); }
+.band { fill: rgba(99, 102, 241, 0.1); }
 .tip {
-  position: absolute; top: 0; transform: translateX(-50%); background: #0f2a2b; color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); padding: 8px 12px; border-radius: 10px;
+  position: absolute; top: 0; transform: translateX(-50%); background: #27272a; color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); padding: 8px 12px; border-radius: 10px;
   font-size: 12px; display: flex; flex-direction: column; gap: 3px; pointer-events: none; white-space: nowrap; z-index: 2;
   i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 }

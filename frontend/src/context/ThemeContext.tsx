@@ -20,7 +20,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b1514' : '#0d9488')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#18181b')
     try { localStorage.setItem(KEY, theme) } catch { /* ignora */ }
   }, [theme])
 
