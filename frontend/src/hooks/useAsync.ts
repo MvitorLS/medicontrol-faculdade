@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '../services/ApiClient'
 
 /** Carrega dados assincronos com estados de loading/erro e recarga manual. */
@@ -7,18 +7,22 @@ export function useAsync<T>(loader: () => Promise<T>, deps: unknown[]) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const latest = useRef(0) // descarta respostas de pedidos antigos
+
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(loader, deps)
 
   const reload = useCallback(async () => {
+    const request = ++latest.current
     setLoading(true)
     setError(null)
     try {
-      setData(await run())
+      const result = await run()
+      if (request === latest.current) setData(result)
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Não foi possível carregar os dados.')
+      if (request === latest.current) setError(e instanceof ApiError ? e.message : 'Não foi possível carregar os dados.')
     } finally {
-      setLoading(false)
+      if (request === latest.current) setLoading(false)
     }
   }, [run])
 

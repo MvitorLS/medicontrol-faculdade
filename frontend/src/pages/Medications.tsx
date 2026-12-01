@@ -8,6 +8,7 @@ import MedicationForm, { TYPE_LABELS } from '../components/MedicationForm'
 import StockBar from '../components/StockBar'
 import { Empty, ErrorState, Loading } from '../components/States'
 import { useData } from '../context/DataContext'
+import { isEnded } from '../utils/doses'
 import type { Medication } from '../types'
 
 export default function Medications() {
@@ -42,11 +43,11 @@ export default function Medications() {
       ) : (
         <div className={styles.grid}>
           {list.map((m) => (
-            <article key={m.id} className={`${ui.card} ${styles.card} ${m.active ? '' : styles.inactive}`}>
+            <article key={m.id} className={`${ui.card} ${styles.card} ${isEnded(m) ? styles.inactive : ''}`}>
               <header>
                 <span className={styles.icon}><Pill size={20} /></span>
                 <div><h3>{m.name}</h3><span>{m.dosage} · {TYPE_LABELS[m.type]}</span></div>
-                {!m.active && <span className={ui.pill}>Encerrado</span>}
+                {isEnded(m) && <span className={ui.pill}>Encerrado</span>}
               </header>
               <div className={styles.times}>{m.times.map((t) => <span key={t} className={ui.pill}>{t}</span>)}</div>
               <StockBar med={m} />

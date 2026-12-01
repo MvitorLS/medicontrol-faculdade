@@ -6,7 +6,7 @@ services:
       APP_ENV: production
       PORT: 3001
       DB_PATH: /data/database.sqlite
-      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-em-producao}
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no ambiente ou no arquivo .env}
     volumes:
       - medicontrol-data:/data
 

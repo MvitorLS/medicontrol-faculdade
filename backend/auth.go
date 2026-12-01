@@ -87,6 +87,10 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) error {
 		return httpErr(http.StatusBadRequest, "A senha precisa ter ao menos 6 caracteres.")
 	}
 
+	if len(in.Password) > 72 {
+		return httpErr(http.StatusBadRequest, "A senha pode ter no maximo 72 bytes.")
+	}
+
 	var exists int
 	err := s.db.QueryRowContext(r.Context(), "SELECT 1 FROM usuarios WHERE email = ?", email).Scan(&exists)
 	if err == nil {
@@ -103,6 +107,10 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) error {
 	res, err := s.db.ExecContext(r.Context(),
 		"INSERT INTO usuarios (name, email, passwordHash) VALUES (?, ?, ?)", name, email, string(hash))
 	if err != nil {
+		// dois cadastros simultaneos: a restricao UNIQUE do banco barra o segundo
+		if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+			return httpErr(http.StatusConflict, "Ja existe uma conta com esse e-mail.")
+		}
 		return err
 	}
 	id, _ := res.LastInsertId()
@@ -116,6 +124,11 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 	}
 	email := strings.ToLower(strings.TrimSpace(in.Email))
 
+	key := clientIP(r) + "|" + email
+	if !s.logins.attempt(key) {
+		return httpErr(http.StatusTooManyRequests, "Muitas tentativas. Aguarde 15 minutos e tente novamente.")
+	}
+
 	var u User
 	err := s.db.QueryRowContext(r.Context(),
 		"SELECT id, name, email, passwordHash FROM usuarios WHERE email = ?", email).
@@ -127,6 +140,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	s.logins.success(key)
 	return s.authResponse(w, http.StatusOK, u)
 }
 

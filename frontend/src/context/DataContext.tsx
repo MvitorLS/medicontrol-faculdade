@@ -14,7 +14,7 @@ interface DataValue {
   saveMedication: (data: MedicationInput, id?: number) => Promise<void>
   removeMedication: (id: number) => Promise<void>
   restock: (id: number, amount: number) => Promise<void>
-  markDose: (dose: Dose, status: DoseStatus) => Promise<void>
+  markDose: (dose: Dose, status: DoseStatus, snoozedUntil?: string) => Promise<void>
 }
 
 const DataContext = createContext<DataValue | null>(null)
@@ -82,12 +82,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [notify])
 
-  const markDose = useCallback(async (dose: Dose, status: DoseStatus) => {
+  const markDose = useCallback(async (dose: Dose, status: DoseStatus, snoozedUntil?: string) => {
     try {
-      const { medication } = await scheduleApi.mark(dose, status)
+      const { medication } = await scheduleApi.mark(dose, status, snoozedUntil)
       setMedications((list) => list.map((m) => (m.id === medication.id ? medication : m)))
       setTodayDoses(await scheduleApi.day(clock().today))
       if (status === 'taken') notify(`${dose.name} registrado como tomado.`)
+      if (status === 'snoozed') notify(`${dose.name} adiado para ${snoozedUntil}.`)
     } catch (e) {
       notify(errMsg(e), 'error')
     }

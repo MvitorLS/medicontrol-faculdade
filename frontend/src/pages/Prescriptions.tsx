@@ -67,7 +67,7 @@ export default function Prescriptions() {
       try {
         await saveMedication({
           name: r.name.trim(), type: r.type, dosage: r.dosage.trim(), quantity: r.durationDays ? r.durationDays * r.timesPerDay : 30,
-          unitsPerDose: 1, times: r.times, startDate: start, endDate: r.durationDays ? addDays(start, r.durationDays - 1) : null, notes: r.instruction || null,
+          unitsPerDose: 1, minStock: 0, times: r.times, startDate: start, endDate: r.durationDays ? addDays(start, r.durationDays - 1) : null, notes: r.instruction || null,
         })
         ok++
       } catch { /* toast ja exibido */ }

@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -61,12 +62,17 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	return httpErr(http.StatusBadRequest, "JSON invalido.")
 }
 
+// cors: front e API usam a mesma origem (proxy do Vite ou nginx), entao fica desligado.
+// Defina CORS_ORIGIN apenas se separar os dois.
 func cors(next http.Handler) http.Handler {
+	origin := os.Getenv("CORS_ORIGIN")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Access-Control-Allow-Origin", "*")
-		h.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-		h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		if origin != "" {
+			h.Set("Access-Control-Allow-Origin", origin)
+			h.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		}
 		h.Set("X-Content-Type-Options", "nosniff")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
@@ -98,6 +104,23 @@ func requireDate(value, field string) (string, error) {
 		return "", httpErr(http.StatusBadRequest, `Campo "`+field+`" deve estar no formato AAAA-MM-DD.`)
 	}
 	return value, nil
+}
+
+// clientToday devolve o "hoje" no fuso do cliente. So e aceito se estiver a no maximo
+// um dia da data UTC do servidor, o que cobre qualquer fuso horario.
+func clientToday(value string) (string, error) {
+	serverToday := time.Now().UTC().Format("2006-01-02")
+	if value == "" {
+		return serverToday, nil
+	}
+	today, err := requireDate(value, "today")
+	if err != nil {
+		return "", err
+	}
+	if today < addDays(serverToday, -1) || today > addDays(serverToday, 1) {
+		return "", httpErr(http.StatusBadRequest, "A data de hoje enviada nao confere com a do servidor.")
+	}
+	return today, nil
 }
 
 // truncate corta em n caracteres (nao bytes), para nao quebrar acentos.

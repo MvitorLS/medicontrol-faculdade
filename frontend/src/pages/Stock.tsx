@@ -6,6 +6,7 @@ import Drawer from '../components/Drawer'
 import StockBar from '../components/StockBar'
 import { Empty, ErrorState, Loading } from '../components/States'
 import { useData } from '../context/DataContext'
+import { isEnded } from '../utils/doses'
 import type { Medication } from '../types'
 
 export default function Stock() {
@@ -14,7 +15,7 @@ export default function Stock() {
   const [amount, setAmount] = useState('30')
   const [err, setErr] = useState('')
 
-  const sorted = [...medications].filter((m) => m.active).sort((a, b) => (a.daysLeft ?? 9999) - (b.daysLeft ?? 9999))
+  const sorted = [...medications].filter((m) => !isEnded(m)).sort((a, b) => Number(b.lowStock) - Number(a.lowStock) || (a.daysLeft ?? 9999) - (b.daysLeft ?? 9999))
 
   async function submit(e: FormEvent) {
     e.preventDefault()

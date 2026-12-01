@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toHHMM, toISODate } from '../utils/date'
+import { dueTime, isOpen } from '../utils/doses'
 import type { Dose } from '../types'
 
 const ENABLED_KEY = 'medicontrol.reminders'
@@ -54,11 +55,13 @@ export function useReminders(doses: Dose[]) {
       const today = toISODate(now)
       const hhmm = toHHMM(now)
       for (const d of dosesRef.current) {
-        const key = `${d.date}|${d.medicationId}|${d.time}`
-        if (d.status !== 'pending' || d.date !== today || d.time > hhmm || minutesBetween(d.time, hhmm) > 15 || notified.current.has(key)) continue
+        // dose adiada avisa no novo horário
+        const due = dueTime(d)
+        const key = `${d.date}|${d.medicationId}|${d.time}|${due}`
+        if (!isOpen(d) || d.date !== today || due > hhmm || minutesBetween(due, hhmm) > 15 || notified.current.has(key)) continue
         notified.current.add(key)
         new Notification(`Hora de tomar ${d.name}`, {
-          body: `${d.dosage} · ${d.time}`,
+          body: `${d.dosage} · ${due}`,
           tag: key,
         })
       }

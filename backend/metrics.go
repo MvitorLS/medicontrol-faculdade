@@ -106,6 +106,9 @@ func (s *Server) createMetric(w http.ResponseWriter, r *http.Request) error {
 		if body.Value2 == nil || *body.Value2 < 30 || *body.Value2 > 160 {
 			return httpErr(http.StatusBadRequest, "Pressao diastolica deve estar entre 30 e 160.")
 		}
+		if *body.Value2 >= *body.Value {
+			return httpErr(http.StatusBadRequest, "A sistolica deve ser maior que a diastolica.")
+		}
 		m.Value2 = body.Value2
 	}
 

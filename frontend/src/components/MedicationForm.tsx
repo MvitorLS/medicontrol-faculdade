@@ -14,7 +14,7 @@ const DEFAULT_TIMES: Record<number, string[]> = {
   3: ['08:00', '14:00', '20:00'],
   4: ['06:00', '12:00', '18:00', '22:00'],
   5: ['06:00', '10:00', '14:00', '18:00', '22:00'],
-  6: ['06:00', '10:00', '14:00', '18:00', '22:00', '02:00'],
+  6: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
 }
 
 interface Props {
@@ -29,6 +29,7 @@ export default function MedicationForm({ initial, onSubmit, onCancel }: Props) {
   const [dosage, setDosage] = useState(initial?.dosage ?? '')
   const [quantity, setQuantity] = useState(String(initial?.quantity ?? 30))
   const [unitsPerDose, setUnitsPerDose] = useState(String(initial?.unitsPerDose ?? 1))
+  const [minStock, setMinStock] = useState(String(initial?.minStock ?? 0))
   const [times, setTimes] = useState<string[]>(initial?.times ?? DEFAULT_TIMES[1])
   const [startDate, setStartDate] = useState(initial?.startDate ?? toISODate(new Date()))
   const [endDate, setEndDate] = useState(initial?.endDate ?? '')
@@ -45,6 +46,7 @@ export default function MedicationForm({ initial, onSubmit, onCancel }: Props) {
     if (!dosage.trim()) e.dosage = 'Informe a dosagem (ex.: 50mg).'
     if (!Number.isInteger(Number(quantity)) || Number(quantity) < 0) e.quantity = 'Use um número inteiro (0 ou mais).'
     if (!Number.isInteger(Number(unitsPerDose)) || Number(unitsPerDose) < 1) e.unitsPerDose = 'Mínimo de 1 por dose.'
+    if (!Number.isInteger(Number(minStock)) || Number(minStock) < 0) e.minStock = 'Use um número inteiro (0 ou mais).'
     if (times.some((t) => !t)) e.times = 'Preencha todos os horários.'
     else if (new Set(times).size !== times.length) e.times = 'Há horários repetidos.'
     if (endDate && endDate < startDate) e.endDate = 'O fim não pode ser antes do início.'
@@ -59,7 +61,7 @@ export default function MedicationForm({ initial, onSubmit, onCancel }: Props) {
     try {
       await onSubmit({
         name: name.trim(), type, dosage: dosage.trim(),
-        quantity: Number(quantity), unitsPerDose: Number(unitsPerDose),
+        quantity: Number(quantity), unitsPerDose: Number(unitsPerDose), minStock: Number(minStock),
         times: [...times].sort(), startDate, endDate: endDate || null, notes: notes.trim() || null,
       })
       onCancel()
@@ -104,6 +106,12 @@ export default function MedicationForm({ initial, onSubmit, onCancel }: Props) {
           {errors.unitsPerDose && <span className={ui.fieldError}>{errors.unitsPerDose}</span>}
         </label>
       </div>
+
+      <label className={ui.field}>
+        <span>Estoque mínimo <small>(0 = avisar quando restarem 3 dias)</small></span>
+        <input className={ui.input} type="number" min={0} value={minStock} onChange={(e) => setMinStock(e.target.value)} />
+        {errors.minStock && <span className={ui.fieldError}>{errors.minStock}</span>}
+      </label>
 
       <label className={ui.field}>
         <span>Frequência</span>

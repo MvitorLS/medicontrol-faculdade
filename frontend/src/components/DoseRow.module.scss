@@ -16,8 +16,10 @@
 .ok { background: $success-bg; color: $success; &:hover { background: #16a34a; color: #fff; } }
 .no { background: $danger-bg; color: $danger; &:hover { background: #dc2626; color: #fff; } }
 .undo { width: 30px; height: 30px; background: $primary-50; color: $primary-700; }
+.later { background: $warning-bg; color: $warning; }
+.chip { border: 0; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; background: $warning-bg; color: $warning; white-space: nowrap; }
 .tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
 .tag_taken { background: $success-bg; color: $success; }
 .tag_skipped { background: $primary-100; color: $primary-700; }
 .tag_missed { background: $danger-bg; color: $danger; }
-.tag_pending { background: $warning-bg; color: $warning; }
+.tag_snoozed, .tag_pending { background: $warning-bg; color: $warning; }

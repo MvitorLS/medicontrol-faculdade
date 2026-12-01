@@ -9,6 +9,7 @@ import { useData } from '../context/DataContext'
 import { useDebounce } from '../hooks/useDebounce'
 import { useTheme } from '../context/ThemeContext'
 import Logo from './Logo'
+import { isEnded } from '../utils/doses'
 
 const LINKS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -40,7 +41,7 @@ export default function Header() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced])
 
-  const alerts = todayDoses.filter((d) => d.overdue).length + medications.filter((m) => m.lowStock).length
+  const alerts = todayDoses.filter((d) => d.overdue).length + medications.filter((m) => !isEnded(m) && m.lowStock).length
   const initials = (user?.name ?? '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()
 
   return (

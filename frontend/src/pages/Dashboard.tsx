@@ -11,7 +11,8 @@ import { useAuth } from '../context/AuthContext'
 import { useData } from '../context/DataContext'
 import { useAsync } from '../hooks/useAsync'
 import { scheduleApi } from '../services/endpoints'
-import { formatDate, greeting, toHHMM } from '../utils/date'
+import { formatDate, greeting, toHHMM, toISODate } from '../utils/date'
+import { dueTime, isEnded, isOpen, STATUS_LABELS } from '../utils/doses'
 import type { Dose, Period } from '../types'
 
 const PERIODS: { key: Period; label: string; icon: typeof Sun }[] = [
@@ -20,20 +21,18 @@ const PERIODS: { key: Period; label: string; icon: typeof Sun }[] = [
   { key: 'noite', label: 'Noite', icon: Moon },
 ]
 
-const STATUS_LABEL = { taken: 'Tomado', skipped: 'Pulado', missed: 'Esquecido', pending: 'Pendente' } as const
-
 export default function Dashboard() {
   const { user } = useAuth()
   const { medications, todayDoses, loading, error, reload, markDose } = useData()
   const report = useAsync(() => scheduleApi.adherence(7), [todayDoses])
   const recent = useAsync(() => scheduleApi.history(3), [todayDoses])
 
-  const active = medications.filter((m) => m.active)
+  const active = medications.filter((m) => !isEnded(m))
   const lowStock = active.filter((m) => m.lowStock)
   const taken = todayDoses.filter((d) => d.status === 'taken').length
   const nextDose: Dose | undefined = useMemo(() => {
-    const pending = todayDoses.filter((d) => d.status === 'pending')
-    return pending.find((d) => d.overdue) ?? pending.find((d) => d.time >= toHHMM(new Date())) ?? pending[0]
+    const pending = todayDoses.filter(isOpen).sort((a, b) => dueTime(a).localeCompare(dueTime(b)))
+    return pending.find((d) => d.overdue) ?? pending.find((d) => dueTime(d) >= toHHMM(new Date())) ?? pending[0]
   }, [todayDoses])
 
   if (loading) return <Loading />
@@ -44,7 +43,7 @@ export default function Dashboard() {
       <div className={ui.pageHead}>
         <div>
           <h1>{greeting()}, {user?.name.split(' ')[0]} 👋</h1>
-          <p>{formatDate(new Date().toISOString().slice(0, 10), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <p>{formatDate(toISODate(new Date()), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>
       </div>
 
@@ -100,7 +99,7 @@ export default function Dashboard() {
             <span className={styles.reminderTag}><BellRing size={14} /> Próximo lembrete</span>
             {nextDose ? (
               <>
-                <div className={styles.reminderTime}>{nextDose.time}</div>
+                <div className={styles.reminderTime}>{dueTime(nextDose)}</div>
                 <strong>{nextDose.name}</strong>
                 <span>{nextDose.dosage}{nextDose.overdue ? ' · atrasado' : ''}</span>
                 <button onClick={() => markDose(nextDose, 'taken')}>Marcar como tomado</button>
@@ -118,7 +117,7 @@ export default function Dashboard() {
             {lowStock.length === 0 ? <p className={styles.muted}>Nenhum medicamento acabando.</p> : (
               <ul className={styles.alerts}>
                 {lowStock.map((m) => (
-                  <li key={m.id}><PackageX size={16} /><div><strong>{m.name}</strong><span>{m.quantity} un. · {m.daysLeft} dia(s) restantes</span></div></li>
+                  <li key={m.id}><PackageX size={16} /><div><strong>{m.name}</strong><span>{m.quantity} un. · {m.minStock > 0 ? `mínimo ${m.minStock}` : `${m.daysLeft} dia(s) restantes`}</span></div></li>
                 ))}
               </ul>
             )}
@@ -131,7 +130,7 @@ export default function Dashboard() {
                 {recent.data.slice(0, 6).map((d) => (
                   <li key={`${d.date}-${d.medicationId}-${d.time}`}>
                     <div><strong>{d.name}</strong><span>{formatDate(d.date)} · {d.time}</span></div>
-                    <em className={`${ui.pill} ${d.status === 'taken' ? ui.pillOk : d.status === 'missed' ? ui.pillBad : ''}`}>{STATUS_LABEL[d.status]}</em>
+                    <em className={`${ui.pill} ${d.status === 'taken' ? ui.pillOk : d.status === 'missed' ? ui.pillBad : ''}`}>{STATUS_LABELS[d.status]}</em>
                   </li>
                 ))}
               </ul>

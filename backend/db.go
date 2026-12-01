@@ -70,7 +70,34 @@ func openDB(path string) (*sql.DB, error) {
 		db.Close()
 		return nil, err
 	}
+	if err := migrate(db); err != nil {
+		db.Close()
+		return nil, err
+	}
 	return db, nil
+}
+
+// migrate acrescenta as colunas criadas depois da primeira versao, sem perder dados.
+func migrate(db *sql.DB) error {
+	columns := []struct{ table, column, definition string }{
+		{"medicamentos", "minStock", "INTEGER NOT NULL DEFAULT 0"},
+		{"medicamentos", "scheduleSince", "TEXT"},
+		{"doses", "snoozedUntil", "TEXT"},
+		{"doses", "unitsDeducted", "INTEGER"},
+	}
+	for _, c := range columns {
+		var found int
+		if err := db.QueryRow("SELECT COUNT(*) FROM pragma_table_info(?) WHERE name = ?", c.table, c.column).Scan(&found); err != nil {
+			return err
+		}
+		if found > 0 {
+			continue
+		}
+		if _, err := db.Exec(fmt.Sprintf("ALTER TABLE %s ADD COLUMN %s %s", c.table, c.column, c.definition)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func mustOpenDB() *sql.DB {

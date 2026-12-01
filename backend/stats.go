@@ -46,7 +46,7 @@ func adherence(doses []ScheduledDose) AdherenceReport {
 	byMed := map[int64]*MedicationStat{}
 
 	for _, d := range doses {
-		if d.Status == "pending" {
+		if d.Status == "pending" || d.Status == "snoozed" {
 			continue
 		}
 		rep.Total++

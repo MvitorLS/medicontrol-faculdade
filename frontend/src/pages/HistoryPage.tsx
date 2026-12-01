@@ -6,13 +6,13 @@ import { Empty, ErrorState, Loading } from '../components/States'
 import { useAsync } from '../hooks/useAsync'
 import { scheduleApi } from '../services/endpoints'
 import { formatDate, weekday } from '../utils/date'
+import { STATUS_LABELS } from '../utils/doses'
 import type { Dose, DoseStatus } from '../types'
 
 const FILTERS: { key: 'all' | DoseStatus; label: string }[] = [
   { key: 'all', label: 'Todos' }, { key: 'taken', label: 'Tomados' }, { key: 'skipped', label: 'Pulados' }, { key: 'missed', label: 'Esquecidos' },
 ]
 const PERIODS = [{ days: 7, label: '7 dias' }, { days: 14, label: '14 dias' }, { days: 30, label: '30 dias' }]
-const LABEL = { taken: 'Tomado', skipped: 'Pulado', missed: 'Esquecido', pending: 'Pendente' } as const
 
 export default function HistoryPage() {
   const [days, setDays] = useState(7)
@@ -47,7 +47,7 @@ export default function HistoryPage() {
                   <li key={`${d.medicationId}-${d.time}`}>
                     <span className={styles.time}>{d.time}</span>
                     <div><strong>{d.name}</strong><span>{d.dosage}</span></div>
-                    <em className={`${ui.pill} ${d.status === 'taken' ? ui.pillOk : d.status === 'missed' ? ui.pillBad : ''}`}>{LABEL[d.status]}</em>
+                    <em className={`${ui.pill} ${d.status === 'taken' ? ui.pillOk : d.status === 'missed' ? ui.pillBad : ''}`}>{STATUS_LABELS[d.status]}</em>
                   </li>
                 ))}
               </ul>

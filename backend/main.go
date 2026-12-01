@@ -12,6 +12,7 @@ type Server struct {
 	secret []byte
 	ocr    *OcrService
 	parser *PrescriptionParser
+	logins loginLimiter
 }
 
 func getenv(key, fallback string) string {

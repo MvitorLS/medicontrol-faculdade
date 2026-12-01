@@ -47,7 +47,7 @@ export default function Schedule() {
         ) : (
           <div className={styles.list}>
             {isFuture && <p className={styles.note}>Doses futuras só podem ser registradas no dia.</p>}
-            {data.map((d) => <DoseRow key={`${d.medicationId}-${d.time}`} dose={d} readOnly={isFuture} onMark={async (dose, s) => { await markDose(dose, s); void reload() }} />)}
+            {data.map((d) => <DoseRow key={`${d.medicationId}-${d.time}`} dose={d} readOnly={isFuture} onMark={async (dose, s, until) => { await markDose(dose, s, until); void reload() }} />)}
             {isPast && <p className={styles.note}>Doses de dias anteriores sem registro aparecem como esquecidas.</p>}
           </div>
         )}
