@@ -44,8 +44,8 @@ func newTestAPI(t *testing.T) *apiClient {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { db.Close() })
-	s := &Server{db: db, secret: []byte("teste"), ocr: &OcrService{}, parser: &PrescriptionParser{}}
-	return &apiClient{t: t, h: s.routes()}
+	server := &Server{db: db, secret: []byte("teste"), ocr: &OcrService{}, parser: &PrescriptionParser{}}
+	return &apiClient{t: t, h: server.routes()}
 }
 
 func expect(t *testing.T, got, want int) {

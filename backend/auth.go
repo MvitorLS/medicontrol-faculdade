@@ -18,25 +18,25 @@ var emailRE = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 
 type ctxKey struct{}
 
-func (s *Server) signToken(userID int64) (string, error) {
+func (server *Server) signToken(userID int64) (string, error) {
 	claims := jwt.RegisteredClaims{
 		Subject:   strconv.FormatInt(userID, 10),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(7 * 24 * time.Hour)),
 	}
-	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(s.secret)
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(server.secret)
 }
 
 // auth exige o header "Authorization: Bearer <token>" e guarda o id do usuario no contexto.
-func (s *Server) auth(next handler) handler {
-	return func(w http.ResponseWriter, r *http.Request) error {
-		header := r.Header.Get("Authorization")
+func (server *Server) auth(next handler) handler {
+	return func(response http.ResponseWriter, request *http.Request) error {
+		header := request.Header.Get("Authorization")
 		if !strings.HasPrefix(header, "Bearer ") || len(header) <= 7 {
 			return httpErr(http.StatusUnauthorized, "Token nao informado.")
 		}
 		claims := &jwt.RegisteredClaims{}
 		_, err := jwt.ParseWithClaims(header[7:], claims,
-			func(*jwt.Token) (any, error) { return s.secret, nil },
+			func(*jwt.Token) (any, error) { return server.secret, nil },
 			jwt.WithValidMethods([]string{"HS256"}))
 		if err != nil {
 			return httpErr(http.StatusUnauthorized, "Sessao expirada. Entre novamente.")
@@ -45,12 +45,12 @@ func (s *Server) auth(next handler) handler {
 		if err != nil {
 			return httpErr(http.StatusUnauthorized, "Sessao expirada. Entre novamente.")
 		}
-		return next(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, id)))
+		return next(response, request.WithContext(context.WithValue(request.Context(), ctxKey{}, id)))
 	}
 }
 
-func userID(r *http.Request) int64 {
-	id, _ := r.Context().Value(ctxKey{}).(int64)
+func userID(request *http.Request) int64 {
+	id, _ := request.Context().Value(ctxKey{}).(int64)
 	return id
 }
 
@@ -60,22 +60,22 @@ type credentials struct {
 	Password string `json:"password"`
 }
 
-func (s *Server) authResponse(w http.ResponseWriter, status int, u User) error {
-	token, err := s.signToken(u.ID)
+func (server *Server) authResponse(response http.ResponseWriter, status int, user User) error {
+	token, err := server.signToken(user.ID)
 	if err != nil {
 		return err
 	}
-	writeJSON(w, status, map[string]any{"token": token, "user": u})
+	writeJSON(response, status, map[string]any{"token": token, "user": user})
 	return nil
 }
 
-func (s *Server) register(w http.ResponseWriter, r *http.Request) error {
-	var in credentials
-	if err := decodeJSON(w, r, &in); err != nil {
+func (server *Server) register(response http.ResponseWriter, request *http.Request) error {
+	var input credentials
+	if err := decodeJSON(response, request, &input); err != nil {
 		return err
 	}
-	name := strings.TrimSpace(in.Name)
-	email := strings.ToLower(strings.TrimSpace(in.Email))
+	name := strings.TrimSpace(input.Name)
+	email := strings.ToLower(strings.TrimSpace(input.Email))
 
 	if len([]rune(name)) < 2 {
 		return httpErr(http.StatusBadRequest, "Informe seu nome.")
@@ -83,16 +83,16 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) error {
 	if !emailRE.MatchString(email) {
 		return httpErr(http.StatusBadRequest, "E-mail invalido.")
 	}
-	if len(in.Password) < 6 {
+	if len(input.Password) < 6 {
 		return httpErr(http.StatusBadRequest, "A senha precisa ter ao menos 6 caracteres.")
 	}
 
-	if len(in.Password) > 72 {
+	if len(input.Password) > 72 {
 		return httpErr(http.StatusBadRequest, "A senha pode ter no maximo 72 bytes.")
 	}
 
 	var exists int
-	err := s.db.QueryRowContext(r.Context(), "SELECT 1 FROM usuarios WHERE email = ?", email).Scan(&exists)
+	err := server.db.QueryRowContext(request.Context(), "SELECT 1 FROM usuarios WHERE email = ?", email).Scan(&exists)
 	if err == nil {
 		return httpErr(http.StatusConflict, "Ja existe uma conta com esse e-mail.")
 	}
@@ -100,11 +100,11 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 
-	hash, err := bcrypt.GenerateFromPassword([]byte(in.Password), 10)
+	hash, err := bcrypt.GenerateFromPassword([]byte(input.Password), 10)
 	if err != nil {
 		return err
 	}
-	res, err := s.db.ExecContext(r.Context(),
+	res, err := server.db.ExecContext(request.Context(),
 		"INSERT INTO usuarios (name, email, passwordHash) VALUES (?, ?, ?)", name, email, string(hash))
 	if err != nil {
 		// dois cadastros simultaneos: a restricao UNIQUE do banco barra o segundo
@@ -114,46 +114,46 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	id, _ := res.LastInsertId()
-	return s.authResponse(w, http.StatusCreated, User{ID: id, Name: name, Email: email})
+	return server.authResponse(response, http.StatusCreated, User{ID: id, Name: name, Email: email})
 }
 
-func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
-	var in credentials
-	if err := decodeJSON(w, r, &in); err != nil {
+func (server *Server) login(response http.ResponseWriter, request *http.Request) error {
+	var input credentials
+	if err := decodeJSON(response, request, &input); err != nil {
 		return err
 	}
-	email := strings.ToLower(strings.TrimSpace(in.Email))
+	email := strings.ToLower(strings.TrimSpace(input.Email))
 
-	key := clientIP(r) + "|" + email
-	if !s.logins.attempt(key) {
+	key := clientIP(request) + "|" + email
+	if !server.logins.attempt(key) {
 		return httpErr(http.StatusTooManyRequests, "Muitas tentativas. Aguarde 15 minutos e tente novamente.")
 	}
 
-	var u User
-	err := s.db.QueryRowContext(r.Context(),
+	var user User
+	err := server.db.QueryRowContext(request.Context(),
 		"SELECT id, name, email, passwordHash FROM usuarios WHERE email = ?", email).
-		Scan(&u.ID, &u.Name, &u.Email, &u.PasswordHash)
+		Scan(&user.ID, &user.Name, &user.Email, &user.PasswordHash)
 	if errors.Is(err, sql.ErrNoRows) ||
-		(err == nil && bcrypt.CompareHashAndPassword([]byte(u.PasswordHash), []byte(in.Password)) != nil) {
+		(err == nil && bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(input.Password)) != nil) {
 		return httpErr(http.StatusUnauthorized, "E-mail ou senha incorretos.")
 	}
 	if err != nil {
 		return err
 	}
-	s.logins.success(key)
-	return s.authResponse(w, http.StatusOK, u)
+	server.logins.success(key)
+	return server.authResponse(response, http.StatusOK, user)
 }
 
-func (s *Server) me(w http.ResponseWriter, r *http.Request) error {
-	var u User
-	err := s.db.QueryRowContext(r.Context(),
-		"SELECT id, name, email FROM usuarios WHERE id = ?", userID(r)).Scan(&u.ID, &u.Name, &u.Email)
+func (server *Server) me(response http.ResponseWriter, request *http.Request) error {
+	var user User
+	err := server.db.QueryRowContext(request.Context(),
+		"SELECT id, name, email FROM usuarios WHERE id = ?", userID(request)).Scan(&user.ID, &user.Name, &user.Email)
 	if errors.Is(err, sql.ErrNoRows) {
 		return httpErr(http.StatusUnauthorized, "Usuario nao encontrado.")
 	}
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"user": u})
+	writeJSON(response, http.StatusOK, map[string]any{"user": user})
 	return nil
 }

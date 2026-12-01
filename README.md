@@ -1,6 +1,6 @@
 # MediControl
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-2.3.0-b5650f) ![Go](https://img.shields.io/badge/Go-1.26-00ADD8) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6) ![SQLite](https://img.shields.io/badge/SQLite-3-003B57) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
+![versão](https://img.shields.io/badge/vers%C3%A3o-2.3.1-b5650f) ![Go](https://img.shields.io/badge/Go-1.26-00ADD8) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6) ![SQLite](https://img.shields.io/badge/SQLite-3-003B57) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
 
 Aplicação web para controle de medicamentos e métricas de saúde (pressão, glicemia, frequência cardíaca e peso), com leitura automática de receitas (PDF ou foto) por OCR.
 

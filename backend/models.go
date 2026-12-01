@@ -45,13 +45,13 @@ type Medication struct {
 }
 
 // HasSlot diz se ha dose prevista nesse dia e horario pelos horarios atuais.
-func (m *Medication) HasSlot(date, hhmm string) bool {
-	return m.IsActiveOn(date) && (m.ScheduleSince == nil || date >= *m.ScheduleSince) && contains(m.Times, hhmm)
+func (medication *Medication) HasSlot(date, hhmm string) bool {
+	return medication.IsActiveOn(date) && (medication.ScheduleSince == nil || date >= *medication.ScheduleSince) && contains(medication.Times, hhmm)
 }
 
 // IsActiveOn diz se o medicamento esta em uso na data informada.
-func (m *Medication) IsActiveOn(date string) bool {
-	return m.Active && m.StartDate <= date && (m.EndDate == nil || date <= *m.EndDate)
+func (medication *Medication) IsActiveOn(date string) bool {
+	return medication.Active && medication.StartDate <= date && (medication.EndDate == nil || date <= *medication.EndDate)
 }
 
 const medicationCols = "id, userId, name, type, dosage, quantity, unitsPerDose, times, startDate, endDate, notes, active, minStock, scheduleSince"
@@ -59,39 +59,39 @@ const medicationCols = "id, userId, name, type, dosage, quantity, unitsPerDose, 
 type rowScanner interface{ Scan(dest ...any) error }
 
 func scanMedication(row rowScanner) (*Medication, error) {
-	var m Medication
+	var medication Medication
 	var times string
 	var end, notes, since sql.NullString
-	err := row.Scan(&m.ID, &m.UserID, &m.Name, &m.Type, &m.Dosage, &m.Quantity, &m.UnitsPerDose,
-		&times, &m.StartDate, &end, &notes, &m.Active, &m.MinStock, &since)
+	err := row.Scan(&medication.ID, &medication.UserID, &medication.Name, &medication.Type, &medication.Dosage, &medication.Quantity, &medication.UnitsPerDose,
+		&times, &medication.StartDate, &end, &notes, &medication.Active, &medication.MinStock, &since)
 	if err != nil {
 		return nil, err
 	}
-	if err := json.Unmarshal([]byte(times), &m.Times); err != nil {
+	if err := json.Unmarshal([]byte(times), &medication.Times); err != nil {
 		return nil, err
 	}
 	if end.Valid {
-		m.EndDate = &end.String
+		medication.EndDate = &end.String
 	}
 	if notes.Valid {
-		m.Notes = &notes.String
+		medication.Notes = &notes.String
 	}
 	if since.Valid {
-		m.ScheduleSince = &since.String
+		medication.ScheduleSince = &since.String
 	}
-	return &m, nil
+	return &medication, nil
 }
 
 // findMedication busca um medicamento garantindo que pertence ao usuario.
-func (s *Server) findMedication(ctx context.Context, q interface {
+func (server *Server) findMedication(ctx context.Context, q interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }, userID, id int64) (*Medication, error) {
-	m, err := scanMedication(q.QueryRowContext(ctx,
+	medication, err := scanMedication(q.QueryRowContext(ctx,
 		"SELECT "+medicationCols+" FROM medicamentos WHERE id = ? AND userId = ?", id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, httpErr(http.StatusNotFound, "Medicamento nao encontrado.")
 	}
-	return m, err
+	return medication, err
 }
 
 func contains(list []string, v string) bool { return slices.Contains(list, v) }

@@ -23,35 +23,35 @@ func (e *HTTPError) Error() string { return e.Msg }
 
 func httpErr(status int, msg string) error { return &HTTPError{Status: status, Msg: msg} }
 
-type handler func(w http.ResponseWriter, r *http.Request) error
+type handler func(response http.ResponseWriter, request *http.Request) error
 
 // wrap transforma um handler que retorna erro em um http.HandlerFunc.
 func wrap(h handler) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		err := h(w, r)
+	return func(response http.ResponseWriter, request *http.Request) {
+		err := h(response, request)
 		if err == nil {
 			return
 		}
 		var he *HTTPError
 		if errors.As(err, &he) {
-			writeJSON(w, he.Status, map[string]string{"error": he.Msg})
+			writeJSON(response, he.Status, map[string]string{"error": he.Msg})
 			return
 		}
 		log.Printf("erro interno: %v", err)
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Erro interno do servidor."})
+		writeJSON(response, http.StatusInternalServerError, map[string]string{"error": "Erro interno do servidor."})
 	}
 }
 
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
+func writeJSON(response http.ResponseWriter, status int, v any) {
+	response.Header().Set("Content-Type", "application/json; charset=utf-8")
+	response.WriteHeader(status)
+	_ = json.NewEncoder(response).Encode(v)
 }
 
 // decodeJSON le o corpo (maximo 1 MB). Corpo vazio deixa os campos zerados.
-func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
-	err := json.NewDecoder(r.Body).Decode(dst)
+func decodeJSON(response http.ResponseWriter, request *http.Request, dst any) error {
+	request.Body = http.MaxBytesReader(response, request.Body, 1<<20)
+	err := json.NewDecoder(request.Body).Decode(dst)
 	if err == nil || errors.Is(err, io.EOF) {
 		return nil
 	}
@@ -66,25 +66,25 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 // Defina CORS_ORIGIN apenas se separar os dois.
 func cors(next http.Handler) http.Handler {
 	origin := os.Getenv("CORS_ORIGIN")
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		h := w.Header()
+	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
+		h := response.Header()
 		if origin != "" {
 			h.Set("Access-Control-Allow-Origin", origin)
 			h.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 			h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 		}
 		h.Set("X-Content-Type-Options", "nosniff")
-		if r.Method == http.MethodOptions {
-			w.WriteHeader(http.StatusNoContent)
+		if request.Method == http.MethodOptions {
+			response.WriteHeader(http.StatusNoContent)
 			return
 		}
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(response, request)
 	})
 }
 
 // pathID le o {id} da URL; id invalido vira 404 como em qualquer recurso inexistente.
-func pathID(r *http.Request, notFound string) (int64, error) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+func pathID(request *http.Request, notFound string) (int64, error) {
+	id, err := strconv.ParseInt(request.PathValue("id"), 10, 64)
 	if err != nil {
 		return 0, httpErr(http.StatusNotFound, notFound)
 	}
@@ -125,9 +125,9 @@ func clientToday(value string) (string, error) {
 
 // truncate corta em n caracteres (nao bytes), para nao quebrar acentos.
 func truncate(s string, n int) string {
-	r := []rune(s)
-	if len(r) > n {
-		return string(r[:n])
+	request := []rune(s)
+	if len(request) > n {
+		return string(request[:n])
 	}
 	return s
 }

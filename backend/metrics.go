@@ -38,10 +38,10 @@ func parseMoment(s string) (time.Time, bool) {
 	return time.Time{}, false
 }
 
-func (s *Server) listMetrics(w http.ResponseWriter, r *http.Request) error {
+func (server *Server) listMetrics(response http.ResponseWriter, request *http.Request) error {
 	q := "SELECT id, type, value, value2, measuredAt, note FROM metricas WHERE userId = ?"
-	args := []any{userID(r)}
-	if t := r.URL.Query().Get("type"); t != "" {
+	args := []any{userID(request)}
+	if t := request.URL.Query().Get("type"); t != "" {
 		if !contains(metricTypes, t) {
 			return httpErr(http.StatusBadRequest, "Tipo de metrica invalido.")
 		}
@@ -49,10 +49,10 @@ func (s *Server) listMetrics(w http.ResponseWriter, r *http.Request) error {
 		args = append(args, t)
 	}
 	limit := 100
-	if n, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && n > 0 {
+	if n, err := strconv.Atoi(request.URL.Query().Get("limit")); err == nil && n > 0 {
 		limit = min(n, 500)
 	}
-	rows, err := s.db.QueryContext(r.Context(), q+" ORDER BY measuredAt DESC LIMIT ?", append(args, limit)...)
+	rows, err := server.db.QueryContext(request.Context(), q+" ORDER BY measuredAt DESC LIMIT ?", append(args, limit)...)
 	if err != nil {
 		return err
 	}
@@ -77,11 +77,11 @@ func (s *Server) listMetrics(w http.ResponseWriter, r *http.Request) error {
 	if err := rows.Err(); err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, list)
+	writeJSON(response, http.StatusOK, list)
 	return nil
 }
 
-func (s *Server) createMetric(w http.ResponseWriter, r *http.Request) error {
+func (server *Server) createMetric(response http.ResponseWriter, request *http.Request) error {
 	var body struct {
 		Type       string   `json:"type"`
 		Value      *float64 `json:"value"`
@@ -89,7 +89,7 @@ func (s *Server) createMetric(w http.ResponseWriter, r *http.Request) error {
 		MeasuredAt string   `json:"measuredAt"`
 		Note       string   `json:"note"`
 	}
-	if err := decodeJSON(w, r, &body); err != nil {
+	if err := decodeJSON(response, request, &body); err != nil {
 		return err
 	}
 	if !contains(metricTypes, body.Type) {
@@ -122,29 +122,29 @@ func (s *Server) createMetric(w http.ResponseWriter, r *http.Request) error {
 	}
 	m.MeasuredAt = toISO(at)
 
-	res, err := s.db.ExecContext(r.Context(),
+	res, err := server.db.ExecContext(request.Context(),
 		"INSERT INTO metricas (userId, type, value, value2, measuredAt, note) VALUES (?, ?, ?, ?, ?, ?)",
-		userID(r), m.Type, m.Value, m.Value2, m.MeasuredAt, m.Note)
+		userID(request), m.Type, m.Value, m.Value2, m.MeasuredAt, m.Note)
 	if err != nil {
 		return err
 	}
 	m.ID, _ = res.LastInsertId()
-	writeJSON(w, http.StatusCreated, m)
+	writeJSON(response, http.StatusCreated, m)
 	return nil
 }
 
-func (s *Server) deleteMetric(w http.ResponseWriter, r *http.Request) error {
-	id, err := pathID(r, "Medicao nao encontrada.")
+func (server *Server) deleteMetric(response http.ResponseWriter, request *http.Request) error {
+	id, err := pathID(request, "Medicao nao encontrada.")
 	if err != nil {
 		return err
 	}
-	res, err := s.db.ExecContext(r.Context(), "DELETE FROM metricas WHERE id = ? AND userId = ?", id, userID(r))
+	res, err := server.db.ExecContext(request.Context(), "DELETE FROM metricas WHERE id = ? AND userId = ?", id, userID(request))
 	if err != nil {
 		return err
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return httpErr(http.StatusNotFound, "Medicao nao encontrada.")
 	}
-	w.WriteHeader(http.StatusNoContent)
+	response.WriteHeader(http.StatusNoContent)
 	return nil
 }

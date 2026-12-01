@@ -55,21 +55,21 @@ func eachDay(from, to string) []string {
 	return days
 }
 
-func clockFrom(r *http.Request) (Clock, error) {
-	today, err := requireDate(r.URL.Query().Get("today"), "today")
+func clockFrom(request *http.Request) (Clock, error) {
+	today, err := requireDate(request.URL.Query().Get("today"), "today")
 	if err != nil {
 		return Clock{}, err
 	}
-	now := r.URL.Query().Get("now")
+	now := request.URL.Query().Get("now")
 	if !timeRE.MatchString(now) {
 		return Clock{}, httpErr(http.StatusBadRequest, `Parametro "now" deve ser HH:MM.`)
 	}
 	return Clock{Today: today, Now: now}, nil
 }
 
-func daysParam(r *http.Request, fallback int) (int, error) {
+func daysParam(request *http.Request, fallback int) (int, error) {
 	days := fallback
-	if raw := r.URL.Query().Get("days"); raw != "" {
+	if raw := request.URL.Query().Get("days"); raw != "" {
 		n, err := strconv.Atoi(raw)
 		if err != nil {
 			n = 0
@@ -84,8 +84,8 @@ func daysParam(r *http.Request, fallback int) (int, error) {
 
 // scheduleRange monta a agenda de doses a partir dos medicamentos (horarios + periodo de uso)
 // e dos registros de doses ja marcadas.
-func (s *Server) scheduleRange(ctx context.Context, userID int64, from, to string, clock Clock) ([]ScheduledDose, error) {
-	medRows, err := s.db.QueryContext(ctx,
+func (server *Server) scheduleRange(ctx context.Context, userID int64, from, to string, clock Clock) ([]ScheduledDose, error) {
+	medRows, err := server.db.QueryContext(ctx,
 		"SELECT "+medicationCols+" FROM medicamentos WHERE userId = ? AND active = 1", userID)
 	if err != nil {
 		return nil, err
@@ -112,7 +112,7 @@ func (s *Server) scheduleRange(ctx context.Context, userID int64, from, to strin
 		takenAt      sql.NullString
 		snoozedUntil sql.NullString
 	}
-	logRows, err := s.db.QueryContext(ctx,
+	logRows, err := server.db.QueryContext(ctx,
 		"SELECT medicationId, date, time, status, takenAt, snoozedUntil FROM doses WHERE userId = ? AND date BETWEEN ? AND ?",
 		userID, from, to)
 	if err != nil {
@@ -213,27 +213,27 @@ func freezePast(ctx context.Context, tx *sql.Tx, med *Medication, today string) 
 }
 
 // getSchedule: agenda de um dia.
-func (s *Server) getSchedule(w http.ResponseWriter, r *http.Request) error {
-	clock, err := clockFrom(r)
+func (server *Server) getSchedule(response http.ResponseWriter, request *http.Request) error {
+	clock, err := clockFrom(request)
 	if err != nil {
 		return err
 	}
 	date := clock.Today
-	if raw := r.URL.Query().Get("date"); raw != "" {
+	if raw := request.URL.Query().Get("date"); raw != "" {
 		if date, err = requireDate(raw, "date"); err != nil {
 			return err
 		}
 	}
-	doses, err := s.scheduleRange(r.Context(), userID(r), date, date, clock)
+	doses, err := server.scheduleRange(request.Context(), userID(request), date, date, clock)
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, doses)
+	writeJSON(response, http.StatusOK, doses)
 	return nil
 }
 
 // markDose marca a dose como tomada / pulada ou volta para pendente; o estoque acompanha.
-func (s *Server) markDose(w http.ResponseWriter, r *http.Request) error {
+func (server *Server) markDose(response http.ResponseWriter, request *http.Request) error {
 	var body struct {
 		MedicationID *float64 `json:"medicationId"`
 		Date         string   `json:"date"`
@@ -242,7 +242,7 @@ func (s *Server) markDose(w http.ResponseWriter, r *http.Request) error {
 		SnoozedUntil string   `json:"snoozedUntil"`
 		Today        string   `json:"today"`
 	}
-	if err := decodeJSON(w, r, &body); err != nil {
+	if err := decodeJSON(response, request, &body); err != nil {
 		return err
 	}
 	date, err := requireDate(body.Date, "date")
@@ -271,14 +271,14 @@ func (s *Server) markDose(w http.ResponseWriter, r *http.Request) error {
 		return httpErr(http.StatusNotFound, "Medicamento nao encontrado.")
 	}
 
-	ctx, uid := r.Context(), userID(r)
-	tx, err := s.db.BeginTx(ctx, nil)
+	ctx, uid := request.Context(), userID(request)
+	tx, err := server.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
 
-	med, err := s.findMedication(ctx, tx, uid, int64(*body.MedicationID))
+	med, err := server.findMedication(ctx, tx, uid, int64(*body.MedicationID))
 	if err != nil {
 		return err
 	}
@@ -353,26 +353,26 @@ func (s *Server) markDose(w http.ResponseWriter, r *http.Request) error {
 	if err := tx.Commit(); err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"medication": med.View()})
+	writeJSON(response, http.StatusOK, map[string]any{"medication": med.View()})
 	return nil
 }
 
 // rangeFromQuery le today/now/days e devolve as doses dos ultimos N dias.
-func (s *Server) recentDoses(r *http.Request, defaultDays int) ([]ScheduledDose, error) {
-	clock, err := clockFrom(r)
+func (server *Server) recentDoses(request *http.Request, defaultDays int) ([]ScheduledDose, error) {
+	clock, err := clockFrom(request)
 	if err != nil {
 		return nil, err
 	}
-	days, err := daysParam(r, defaultDays)
+	days, err := daysParam(request, defaultDays)
 	if err != nil {
 		return nil, err
 	}
-	return s.scheduleRange(r.Context(), userID(r), addDays(clock.Today, -(days-1)), clock.Today, clock)
+	return server.scheduleRange(request.Context(), userID(request), addDays(clock.Today, -(days-1)), clock.Today, clock)
 }
 
 // getHistory: ultimos N dias, sem doses em aberto, da mais recente para a mais antiga.
-func (s *Server) getHistory(w http.ResponseWriter, r *http.Request) error {
-	doses, err := s.recentDoses(r, 14)
+func (server *Server) getHistory(response http.ResponseWriter, request *http.Request) error {
+	doses, err := server.recentDoses(request, 14)
 	if err != nil {
 		return err
 	}
@@ -382,15 +382,15 @@ func (s *Server) getHistory(w http.ResponseWriter, r *http.Request) error {
 			history = append(history, doses[i])
 		}
 	}
-	writeJSON(w, http.StatusOK, history)
+	writeJSON(response, http.StatusOK, history)
 	return nil
 }
 
-func (s *Server) getAdherence(w http.ResponseWriter, r *http.Request) error {
-	doses, err := s.recentDoses(r, 7)
+func (server *Server) getAdherence(response http.ResponseWriter, request *http.Request) error {
+	doses, err := server.recentDoses(request, 7)
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, adherence(doses))
+	writeJSON(response, http.StatusOK, adherence(doses))
 	return nil
 }

@@ -11,9 +11,9 @@ const maxUpload = 10 << 20 // 10 MB
 
 // scanPrescription recebe PDF/foto da receita (campo "file") e devolve os medicamentos
 // encontrados para revisao. O arquivo nao e gravado em disco.
-func (s *Server) scanPrescription(w http.ResponseWriter, r *http.Request) error {
-	r.Body = http.MaxBytesReader(w, r.Body, maxUpload+1<<20)
-	file, header, err := r.FormFile("file")
+func (server *Server) scanPrescription(response http.ResponseWriter, request *http.Request) error {
+	request.Body = http.MaxBytesReader(response, request.Body, maxUpload+1<<20)
+	file, header, err := request.FormFile("file")
 	if err != nil {
 		var tooBig *http.MaxBytesError
 		if errors.As(err, &tooBig) {
@@ -35,10 +35,10 @@ func (s *Server) scanPrescription(w http.ResponseWriter, r *http.Request) error 
 		return httpErr(http.StatusRequestEntityTooLarge, "Arquivo muito grande (maximo 10 MB).")
 	}
 
-	text, err := s.ocr.ExtractText(r.Context(), data, mime)
+	text, err := server.ocr.ExtractText(request.Context(), data, mime)
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"text": text, "candidates": s.parser.Parse(text)})
+	writeJSON(response, http.StatusOK, map[string]any{"text": text, "candidates": server.parser.Parse(text)})
 	return nil
 }

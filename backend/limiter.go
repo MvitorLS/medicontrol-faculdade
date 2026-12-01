@@ -60,14 +60,14 @@ func (l *loginLimiter) success(key string) {
 
 // clientIP usa o ultimo item do X-Forwarded-For, que e o acrescentado pelo nginx.
 // O backend nao e publicado fora da rede do compose.
-func clientIP(r *http.Request) string {
-	if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
+func clientIP(request *http.Request) string {
+	if forwarded := request.Header.Get("X-Forwarded-For"); forwarded != "" {
 		parts := strings.Split(forwarded, ",")
 		return strings.TrimSpace(parts[len(parts)-1])
 	}
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	host, _, err := net.SplitHostPort(request.RemoteAddr)
 	if err != nil {
-		return r.RemoteAddr
+		return request.RemoteAddr
 	}
 	return host
 }
